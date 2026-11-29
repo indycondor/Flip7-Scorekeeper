@@ -21,6 +21,8 @@
 .banner.final{background:var(--accent-soft)}
 .panel{max-height:100dvh;overflow-y:auto}
 .keys .key{min-height:52px}
+.p-actions.three{grid-template-columns:1fr 1fr 1.4fr}
+td .s{color:var(--muted);font-weight:600}
 .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .quick .key{font-size:1.15rem;min-height:48px;background:var(--accent-soft);color:var(--accent)}
 .pad-warn{margin:0;color:var(--bust);font-size:.88rem;font-weight:500}
@@ -49,7 +51,7 @@
     <button id="start" class="btn btn-primary btn-wide" type="button">Start game</button>
     <div class="rules">
       <span><b>First to 10,000</b> starts the final round. Everyone else gets one last turn, then the highest total wins.</span>
-      <span><b>Getting on the board:</b> your first score must be at least 500.</span>
+      <span><b>Getting on the board:</b> your first score must be at least 500. Stop short of that and it's a Scratch: 0 points, but not a Farkle.</span>
       <span><b>Three Farkles in a row</b> costs 1,000 points. The app applies it for you.</span>
     </div>
   </section>
@@ -72,7 +74,7 @@
     <details id="history" class="history">
       <summary>Scores by round</summary>
       <div class="tablewrap"><table id="table"></table></div>
-      <p class="hint">Tap any score to fix it. F is a Farkle.</p>
+      <p class="hint">Tap any score to fix it. F is a Farkle, S is a Scratch.</p>
     </details>
     <details class="history">
       <summary>How to score</summary>
@@ -123,8 +125,9 @@
       <button class="key sm" data-k="C" type="button">Clear</button><button class="key" data-k="0" type="button">0</button><button class="key sm" data-k="B" type="button" aria-label="Delete digit">⌫</button>
     </div>
     <p id="padWarn" class="pad-warn" role="status" hidden></p>
-    <div class="p-actions">
+    <div class="p-actions" id="padActions">
       <button id="padFarkle" class="btn btn-bust" type="button">Farkle</button>
+      <button id="padScratch" class="btn btn-ghost" type="button" hidden>Scratch</button>
       <button id="padAdd" class="btn btn-primary" type="button">Add</button>
     </div>
   </div>
@@ -155,7 +158,7 @@ let state, undoStack;
 
 /* state: players in turn order; rounds[] = {pid: score} per full pass; current = this pass so far;
    turn = seat index of the player rolling; final = {by, left: [pids still owed a last turn]} once someone reaches 10,000.
-   A score of 0 is a Farkle; -1000 is the three-Farkle penalty. */
+   A score of 0 is a Farkle; -1000 is the three-Farkle penalty; "S" is a Scratch (rolled but under 500 to get on the board: scores 0, not a Farkle). */
 function fresh(players){ return {phase: players && players.length ? "game" : "setup", players: players || [], rounds: [], current: {}, turn: 0, final: null, done: false}; }
 function load(){ try { const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; } catch(e){ return null; } }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify({state, undoStack: undoStack.slice(-60), over: state.phase === "game" && isOver()})); } catch(e){} }
@@ -165,11 +168,12 @@ function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt
 function fmt(n){ return (n < 0 ? "−" : "") + Math.abs(n).toLocaleString("en-US"); }
 function ordinal(n){ const s = ["th","st","nd","rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
 
+const SCRATCH = "S";
+const pts = v => typeof v === "number" ? v : 0;
 function total(pid){
   let t = 0;
-  for (const r of state.rounds) if (r[pid] != null) t += r[pid];
-  if (state.current[pid] != null) t += state.current[pid];
-  return t;
+  for (const r of state.rounds) t += pts(r[pid]);
+  return t + pts(state.current[pid]);
 }
 function entries(pid){ const out = []; for (const r of state.rounds) if (r[pid] != null) out.push(r[pid]); if (state.current[pid] != null) out.push(state.current[pid]); return out; }
 function streak(pid){ const e = entries(pid); let n = 0; for (let i = e.length - 1; i >= 0 && e[i] === 0; i--) n++; return n; }
@@ -272,7 +276,7 @@ function render(){
       : max > 0 ? `<span class="t-rankbox"><span class="t-rank${rank <= 3 ? " r" + rank : ""}">${ordinal(rank)}</span><span class="t-behind" aria-hidden="true">−${fmt(max - t)}</span></span>` : "";
     const pct = Math.max(0, Math.min(100, t / TARGET * 100));
     const status = over ? "" : isUp ? `<span class="chip wait">Rolling</span>`
-      : entered ? (v > 0 ? `<span class="chip add">+${fmt(v)}</span>` : v === 0 ? `<span class="chip bust">Farkle</span>` : `<span class="chip bust">${fmt(v)}</span>`)
+      : entered ? (v === SCRATCH ? `<span class="chip pts">Scratch</span>` : v > 0 ? `<span class="chip add">+${fmt(v)}</span>` : v === 0 ? `<span class="chip bust">Farkle</span>` : `<span class="chip bust">${fmt(v)}</span>`)
       : state.final && !owed ? `<span class="chip pts">Done</span>` : "<span></span>";
     const s = streak(p.id);
     const right = !over && s > 0 ? `<span class="t-warn">${s} Farkle${s === 1 ? "" : "s"} in a row</span>`
@@ -291,7 +295,7 @@ function render(){
 
 function renderTable(){
   const ps = state.players;
-  const show = v => v == null ? "–" : v === 0 ? '<span class="b">F</span>' : v < 0 ? `<span class="b">${fmt(v)}</span>` : fmt(v);
+  const show = v => v == null ? "–" : v === SCRATCH ? '<span class="s">S</span>' : v === 0 ? '<span class="b">F</span>' : v < 0 ? `<span class="b">${fmt(v)}</span>` : fmt(v);
   const cell = (r, p, v) => `<td><button type="button" data-r="${r}" data-p="${p.id}" ${v == null ? "disabled" : ""} aria-label="Edit ${esc(p.name)}, ${r === "c" ? "current round" : "round " + (r + 1)}">${show(v)}</button></td>`;
   let h = `<thead><tr><th>Rd</th>${ps.map(p => `<th>${esc(p.name)}</th>`).join("")}</tr></thead><tbody>`;
   state.rounds.forEach((r, i) => { h += `<tr><td>${i + 1}</td>${ps.map(p => cell(i, p, r[p.id])).join("")}</tr>`; });
@@ -359,6 +363,9 @@ function openPad(pid, r){
   $("padSub").textContent = r === "turn" ? (state.final ? "Last turn" : `Round ${state.rounds.length + 1}`) : `Fixing round ${r === "c" ? state.rounds.length + 1 : r + 1}`;
   const s = streak(pid);
   $("padFarkle").textContent = r === "turn" && s >= 2 ? "Farkle (−1,000)" : "Farkle";
+  const canScratch = r !== "turn" || !onBoard(pid);
+  $("padScratch").hidden = !canScratch;
+  $("padActions").classList.toggle("three", canScratch);
   $("pad").hidden = false;
   drawPad();
   $("padAdd").focus({preventScroll: true});
@@ -367,11 +374,11 @@ function closePad(){ $("pad").hidden = true; pad = null; }
 function drawPad(){
   const num = $("padNum"), val = pad.buf ? +pad.buf : 0;
   num.textContent = pad.buf ? fmt(val) : "0"; num.classList.toggle("ph", !pad.buf);
-  const base = total(pad.pid) - (pad.existing || 0);
+  const base = total(pad.pid) - pts(pad.existing);
   $("padPrev").innerHTML = `Total ${fmt(base)} →<br><b>${fmt(base + val)}</b>`;
   const low = pad.r === "turn" && !onBoard(pad.pid) && val > 0 && val < OPENING;
   $("padWarn").hidden = !low;
-  if (low) $("padWarn").textContent = `Not on the board yet. A first score needs at least ${OPENING}.`;
+  if (low) $("padWarn").textContent = `Not on the board yet. A first score needs at least ${OPENING}. If they stopped short, tap Scratch.`;
   $("padAdd").textContent = low ? "Add anyway" : pad.existing != null ? "Save" : "Add";
   $("padAdd").disabled = !val;
 }
@@ -403,6 +410,7 @@ $("keys").addEventListener("click", e => { const b = e.target.closest("[data-k]"
 $("quick").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) quick(+b.dataset.q); });
 $("padAdd").addEventListener("click", () => { if (pad && +pad.buf) commit(+pad.buf); });
 $("padFarkle").addEventListener("click", () => commit(0));
+$("padScratch").addEventListener("click", () => commit(SCRATCH));
 $("padClose").addEventListener("click", closePad);
 $("pad").addEventListener("click", e => { if (e.target === $("pad")) closePad(); });
 document.addEventListener("keydown", e => {

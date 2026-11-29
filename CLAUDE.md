@@ -9,7 +9,7 @@ Commit and push all changes directly to `main`. Don't use feature branches or op
 Plain HTML, CSS and JavaScript with no build step or dependencies, served by GitHub Pages from `main`. Keep every link relative.
 
 - `index.html` is the game picker. Its `GAMES` list holds each game's name, page, description and localStorage key.
-- Each game has its own page (`flip7.html`, `skyjo.html`, `farkle.html`) containing its rules and scoring logic. Flip 7 and Skyjo are round-based: everyone scores in any order, then Complete round. Farkle is turn-based: seat order, auto-advance, and a final round once someone reaches 10,000.
+- Each game has its own page (`flip7.html`, `skyjo.html`, `farkle.html`) containing its rules and scoring logic. Flip 7 and Skyjo are round-based: everyone scores in any order, then Complete round. Farkle is turn-based: seat order, auto-advance, and a final round once someone reaches 10,000. A Farkle turn is stored as 0, the three-Farkle penalty as -1000, and a Scratch (rolled but under 500 before getting on the board) as "S", which counts as 0 and breaks a Farkle streak.
 - `shared.css` holds the styles every page uses. Game-only styles go in a `<style>` block on that game's page.
 - `images/` holds the logo art for the picker header, the home-screen and browser icons, and `home-button.png` (the icon used as the home link on each game page). `manifest.webmanifest` plus the icon `<link>` tags in each page's `<head>` set the icon and name ("Game Tracker") when someone adds the site to their phone's home screen. New pages need the same head tags.
 - `sounds/` holds audio clips (e.g. the Skyjo scream played by the SKYJO! button on `skyjo.html`).
