@@ -456,7 +456,7 @@ function commit(val){
 $("keys").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) key(b.dataset.k); });
 $("quick").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) quick(+b.dataset.q); });
 $("padAdd").addEventListener("click", () => { if (pad && +pad.buf) commit(+pad.buf); });
-$("padFarkle").addEventListener("click", () => commit(0));
+$("padFarkle").addEventListener("click", () => { fart(pad && pad.r === "turn" && streak(pad.pid) >= 2); commit(0); });
 $("padScratch").addEventListener("click", () => commit(SCRATCH));
 $("padClose").addEventListener("click", closePad);
 $("pad").addEventListener("click", e => { if (e.target === $("pad")) closePad(); });
@@ -482,6 +482,42 @@ $("changePlayers").addEventListener("click", changePlayers);
 $("menuCancel").addEventListener("click", () => $("menu").hidden = true);
 $("menuClose").addEventListener("click", () => $("menu").hidden = true);
 $("menu").addEventListener("click", e => { if (e.target === $("menu")) $("menu").hidden = true; });
+
+/* ---------- Farkle sound: a synthesized fart, a little different every time ---------- */
+let audio = null;
+function fart(long){
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === "suspended") audio.resume();
+    const ctx = audio, t = ctx.currentTime + 0.02, d = (long ? 1.5 : 0.8) * (0.85 + Math.random() * 0.3);
+    const out = ctx.createGain();
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.exponentialRampToValueAtTime(0.6, t + 0.04);
+    out.gain.setValueAtTime(0.6, t + d * 0.55);
+    out.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    const tone = ctx.createBiquadFilter(); tone.type = "lowpass"; tone.frequency.value = 700; tone.Q.value = 5;
+    out.connect(tone); tone.connect(ctx.destination);
+    // Flutter: a square wave wobbling the volume, slowing down as it goes
+    const flutter = ctx.createGain(); flutter.gain.value = 0.55; flutter.connect(out);
+    const fl = ctx.createOscillator(); fl.type = "square";
+    fl.frequency.setValueAtTime(34 + Math.random() * 10, t); fl.frequency.linearRampToValueAtTime(16 + Math.random() * 6, t + d);
+    const flDepth = ctx.createGain(); flDepth.gain.value = 0.45; fl.connect(flDepth); flDepth.connect(flutter.gain);
+    // Body: a low buzzy tone that sags in pitch, with a slow wobble
+    const body = ctx.createOscillator(); body.type = "sawtooth";
+    body.frequency.setValueAtTime(105 + Math.random() * 30, t); body.frequency.exponentialRampToValueAtTime(55 + Math.random() * 15, t + d);
+    const wob = ctx.createOscillator(); wob.frequency.value = 5 + Math.random() * 5;
+    const wobDepth = ctx.createGain(); wobDepth.gain.value = 14; wob.connect(wobDepth); wobDepth.connect(body.frequency);
+    body.connect(flutter);
+    // Air: band-passed noise
+    const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * d), ctx.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    const air = ctx.createBufferSource(); air.buffer = buf;
+    const airBand = ctx.createBiquadFilter(); airBand.type = "bandpass"; airBand.frequency.value = 260; airBand.Q.value = 1.2;
+    const airGain = ctx.createGain(); airGain.gain.value = 0.5;
+    air.connect(airBand); airBand.connect(airGain); airGain.connect(flutter);
+    for (const n of [fl, body, wob, air]){ n.start(t); n.stop(t + d + 0.05); }
+  } catch(e){}
+}
 
 /* ---------- Toast, wake lock ---------- */
 let toastTimer;
