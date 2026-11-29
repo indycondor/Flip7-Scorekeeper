@@ -13,6 +13,7 @@
   --bg:#EDF1F6; --surface:#FFFFFF; --surface-2:#E2E8F0; --ink:#132033; --muted:#5A6A80;
   --accent:#2448D8; --accent-ink:#FFFFFF; --accent-soft:#DCE4FF;
   --gold:#C98A00; --gold-soft:#FFF1CC; --bust:#C4322A; --bust-soft:#FBE3E1; --ok:#1B7F4B;
+  --silver:#3F4D60; --silver-soft:#D5DDE8; --silver-hi:#F2F5F9; --bronze:#9A5420; --bronze-soft:#F7E3D2;
   --line:#D3DBE6; --shadow:0 1px 2px rgba(19,32,51,.08),0 4px 14px rgba(19,32,51,.06);
   --display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
   --body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -22,11 +23,13 @@
   --bg:#0D1320; --surface:#172034; --surface-2:#222D45; --ink:#E9EEF6; --muted:#9AA8BD;
   --accent:#7D96FF; --accent-ink:#0B1020; --accent-soft:#25335E;
   --gold:#F4C14A; --gold-soft:#3A3016; --bust:#FF7B70; --bust-soft:#40211F; --ok:#5BD196;
+  --silver:#E6ECF4; --silver-soft:#3A465E; --silver-hi:#56637C; --bronze:#E9A574; --bronze-soft:#3E2A1D;
   --line:#2A3651; --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0D1320; --surface:#172034; --surface-2:#222D45; --ink:#E9EEF6; --muted:#9AA8BD;
   --accent:#7D96FF; --accent-ink:#0B1020; --accent-soft:#25335E;
   --gold:#F4C14A; --gold-soft:#3A3016; --bust:#FF7B70; --bust-soft:#40211F; --ok:#5BD196;
+  --silver:#E6ECF4; --silver-soft:#3A465E; --silver-hi:#56637C; --bronze:#E9A574; --bronze-soft:#3E2A1D;
   --line:#2A3651; --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark}
 
 *{box-sizing:border-box}
@@ -80,6 +83,12 @@ h1,h2{font-family:var(--display);text-wrap:balance;margin:0}
 .t-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px;min-width:0}
 .t-name{font-weight:600;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .t-lead{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--gold);background:var(--gold-soft);border-radius:999px;padding:2px 7px;flex:none}
+.t-rankbox{display:flex;align-items:baseline;gap:5px;flex:none}
+.t-rank{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700;border-radius:999px;padding:1px 6px;color:var(--muted);background:transparent;border:1px solid var(--line)}
+.t-rank.r2,.t-rank.r3{padding:2px 7px;border:0}
+.t-rank.r2{color:var(--silver);background:linear-gradient(135deg,var(--silver-soft),var(--silver-hi))}
+.t-rank.r3{color:var(--bronze);background:var(--bronze-soft)}
+.t-behind{font-size:.75rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
 .t-total{font-family:var(--display);font-weight:800;font-size:2.6rem;line-height:1;letter-spacing:-.03em}
 .t-bar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden}
 .t-bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s ease}
@@ -244,6 +253,7 @@ function total(pid, withCurrent){
   if (withCurrent !== false && state.current[pid] != null) t += state.current[pid];
   return t;
 }
+function ordinal(n){ const s = ["th","st","nd","rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
 function enteredCount(){ return state.players.filter(p => state.current[p.id] != null).length; }
 function result(){
   if (!state.rounds.length || enteredCount() > 0) return null;
@@ -323,14 +333,17 @@ function render(){
   $("tiles").innerHTML = order.map(({p, t}) => {
     const v = state.current[p.id], entered = v != null;
     const lead = max > 0 && t === max;
+    const rank = 1 + totals.filter(x => x > t).length;
+    const badge = lead ? `<span class="t-lead">${over ? "Winner" : "Lead"}</span>`
+      : max > 0 ? `<span class="t-rankbox"><span class="t-rank${rank <= 3 ? " r" + rank : ""}">${ordinal(rank)}</span><span class="t-behind" aria-hidden="true">−${max - t}</span></span>` : "";
     const pct = Math.min(100, t / TARGET * 100);
     const status = over ? "" : entered
       ? (v === 0 ? `<span class="chip bust">Bust</span>` : `<span class="chip add">+${v}</span>`)
       : `<span class="chip wait">Waiting</span>`;
     const togo = t >= TARGET ? "200+" : `${TARGET - t} left`;
     return `<button type="button" class="tile ${over ? "" : entered ? "done" : "waiting"} ${lead ? "lead" : ""}" data-pid="${p.id}" ${over ? "disabled" : ""}
-      aria-label="${esc(p.name)}, ${t} points${entered ? ", entered " + v + " this round" : over ? "" : ", waiting"}">
-      <span class="t-top"><span class="t-name">${esc(p.name)}</span>${lead ? `<span class="t-lead">${over ? "Winner" : "Lead"}</span>` : ""}</span>
+      aria-label="${esc(p.name)}, ${t} points${lead || max <= 0 ? "" : ", " + ordinal(rank) + " place, " + (max - t) + " behind"}${entered ? ", entered " + v + " this round" : over ? "" : ", waiting"}">
+      <span class="t-top"><span class="t-name">${esc(p.name)}</span>${badge}</span>
       <span class="t-total">${t}</span>
       <span class="t-bar"><i style="width:${pct}%"></i></span>
       <span class="t-foot">${status}<span>${togo}</span></span>
