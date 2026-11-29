@@ -24,6 +24,15 @@
 .p-actions.three{grid-template-columns:1fr 1fr 1.4fr}
 td .s{color:var(--muted);font-weight:600}
 .name-row .icon-btn.mv{width:38px;font-size:1.05rem}
+.name-row{position:relative}
+.name-row .grip{width:36px;height:44px;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:3px;color:var(--muted);font-weight:600;font-size:.85rem;
+  cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:10px}
+.name-row .grip .dots{font-size:1.05rem;line-height:1;opacity:.7}
+.names.sorting .name-row{transition:transform .15s ease}
+.names.sorting .name-row.dragging{transition:none;z-index:2;cursor:grabbing;background:var(--bg);border-radius:14px}
+.name-row.dragging input{box-shadow:0 8px 22px rgba(0,0,0,.22);border-color:var(--accent)}
+.name-row.dragging .grip{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.names.sorting .name-row{transition:none}}
 .name-row .icon-btn:disabled{opacity:.3;cursor:default}
 .ask{display:grid;gap:8px;background:var(--surface);border-radius:14px;padding:14px}
 .ask b{font-family:var(--display);font-size:1.15rem}
@@ -46,7 +55,7 @@ td .s{color:var(--muted);font-weight:600}
     <div>
       <a class="home-btn" href="index.html" aria-label="All games"><img src="images/home-button.png" alt="" width="44" height="44"></a>
       <h1>Farkle <span>Score Pad</span></h1>
-      <p class="lede">Enter players in turn order. Use the arrows to rearrange, or shuffle to pick who goes first. On each turn, the player adds up what they banked and you type it in.</p>
+      <p class="lede">Enter players in turn order. Drag ⠿ or use the arrows to rearrange, or shuffle to pick who goes first. On each turn, the player adds up what they banked and you type it in.</p>
     </div>
     <div id="names" class="names"></div>
     <div class="row-actions">
@@ -203,7 +212,7 @@ function renderSetup(){
   const box = $("names"); box.innerHTML = "";
   draftNames.forEach((n, i) => {
     const row = document.createElement("div"); row.className = "name-row";
-    row.innerHTML = `<span class="seat">${i+1}</span><input id="name-${i}" type="text" autocomplete="off" autocapitalize="words" enterkeyhint="next" maxlength="16" placeholder="Player ${i+1}" value="${esc(n)}"><button class="icon-btn mv" type="button" data-mv="-1" aria-label="Move player ${i+1} earlier" ${i === 0 ? "disabled" : ""}>↑</button><button class="icon-btn mv" type="button" data-mv="1" aria-label="Move player ${i+1} later" ${i === draftNames.length - 1 ? "disabled" : ""}>↓</button><button class="icon-btn" type="button" data-rm aria-label="Remove player ${i+1}">✕</button>`;
+    row.innerHTML = `<span class="grip" aria-hidden="true" title="Drag to reorder"><span class="dots">⠿</span>${i+1}</span><input id="name-${i}" type="text" autocomplete="off" autocapitalize="words" enterkeyhint="next" maxlength="16" placeholder="Player ${i+1}" value="${esc(n)}"><button class="icon-btn mv" type="button" data-mv="-1" aria-label="Move player ${i+1} earlier" ${i === 0 ? "disabled" : ""}>↑</button><button class="icon-btn mv" type="button" data-mv="1" aria-label="Move player ${i+1} later" ${i === draftNames.length - 1 ? "disabled" : ""}>↓</button><button class="icon-btn" type="button" data-rm aria-label="Remove player ${i+1}">✕</button>`;
     const input = row.querySelector("input");
     input.addEventListener("input", () => { draftNames[i] = input.value; });
     input.addEventListener("keydown", e => {
@@ -224,9 +233,51 @@ function renderSetup(){
       const again = document.querySelector(`#names .name-row:nth-child(${j + 1}) [data-mv="${d}"]`);
       (again && !again.disabled ? again : $("name-" + j)).focus();
     }));
+    row.querySelector(".grip").addEventListener("pointerdown", e => startDrag(e, row, i));
     box.appendChild(row);
   });
 }
+
+/* Drag a player row by its grip to a new seat. Other rows slide aside to show where it will land. */
+let drag = null;
+function startDrag(e, row, from){
+  if (e.button > 0) return;
+  e.preventDefault();
+  const rows = [...$("names").children];
+  const tops = rows.map(r => r.getBoundingClientRect().top);
+  const step = rows.length > 1 ? tops[1] - tops[0] : row.offsetHeight;
+  drag = {row, rows, from, to: from, startY: e.clientY, step, id: e.pointerId};
+  row.querySelector(".grip").setPointerCapture(e.pointerId);
+  row.classList.add("dragging");
+  $("names").classList.add("sorting");
+  if (navigator.vibrate) try { navigator.vibrate(10); } catch(_){}
+}
+function moveDrag(e){
+  if (!drag || e.pointerId !== drag.id) return;
+  const {row, rows, from, step} = drag;
+  const max = (rows.length - 1 - from) * step, min = -from * step;
+  const dy = Math.max(min - step * .3, Math.min(max + step * .3, e.clientY - drag.startY));
+  row.style.transform = `translateY(${dy}px)`;
+  const to = Math.max(0, Math.min(rows.length - 1, from + Math.round(dy / step)));
+  if (to !== drag.to){
+    drag.to = to;
+    rows.forEach((r, k) => {
+      if (r === row) return;
+      const shift = from < to && k > from && k <= to ? -step : from > to && k < from && k >= to ? step : 0;
+      r.style.transform = shift ? `translateY(${shift}px)` : "";
+    });
+  }
+}
+function endDrag(e){
+  if (!drag || e.pointerId !== drag.id) return;
+  const {from, to} = drag; drag = null;
+  $("names").classList.remove("sorting");
+  if (from !== to){ const [n] = draftNames.splice(from, 1); draftNames.splice(to, 0, n); }
+  renderSetup();
+}
+$("names").addEventListener("pointermove", moveDrag);
+$("names").addEventListener("pointerup", endDrag);
+$("names").addEventListener("pointercancel", endDrag);
 function focusName(i){ const el = $("name-" + i); if (el) el.focus(); }
 $("addName").addEventListener("click", () => { draftNames.push(""); renderSetup(); focusName(draftNames.length - 1); });
 $("shuffle").addEventListener("click", () => {
