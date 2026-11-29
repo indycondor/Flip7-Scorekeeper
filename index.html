@@ -24,11 +24,17 @@
     <p class="lede">Pick the game you're playing. Each game keeps its own scores on this phone.</p>
     <div id="games" class="games"></div>
     <p class="foot">Unofficial score pads. Not affiliated with any game publisher.</p>
+    <p class="version"><span id="version"></span><button id="refresh" class="refresh" type="button">↻ Refresh</button></p>
   </section>
 </div>
 
 <script>
 (function(){
+/* Bump on every push so phones can tell whether they have the latest copy. */
+const VERSION = {n: 18, date: "Nov 29, 2026"};
+/* Files fetched fresh by the Refresh button before reloading. */
+const FILES = ["index.html", "shared.css", "flip7.html", "skyjo.html", "farkle.html", "manifest.webmanifest"];
+
 /* To add a game: create its page, then add an entry here. `key` is the localStorage key the page saves under. */
 const GAMES = [
   {name: "Flip 7", href: "flip7.html", key: "flip7-score-pad.v1", desc: "Highest score wins. First to 200 ends the game."},
@@ -48,6 +54,13 @@ function status(key){
   if (!rounds && !inRound) return {text: `Ready · ${st.players.length} players`};
   return {text: `Resume · Round ${rounds + 1}`, live: true};
 }
+
+document.getElementById("version").textContent = `Version ${VERSION.n} · Updated ${VERSION.date}`;
+document.getElementById("refresh").addEventListener("click", async e => {
+  const b = e.currentTarget; b.disabled = true; b.textContent = "Refreshing…";
+  try { await Promise.all(FILES.map(f => fetch(f, {cache: "reload"}).catch(() => {}))); } catch(err){}
+  location.reload();
+});
 
 document.getElementById("games").innerHTML = GAMES.map(g => {
   const s = status(g.key);
