@@ -8,13 +8,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="shared.css">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Game Tracker">
 </head>
 <body>
 
 <div class="wrap">
   <section id="setup" class="setup" hidden>
     <div>
-      <a class="back" href="index.html">← Games</a>
+      <a class="home-btn" href="index.html" aria-label="All games"><img src="images/home-button.png" alt="" width="44" height="44"></a>
       <h1>Flip 7 <span>Score Pad</span></h1>
       <p class="lede">Each player adds up their own cards and calls out their round score. You tap their name and type it in.</p>
     </div>
@@ -33,8 +37,8 @@
   <section id="game" hidden>
     <div class="top">
     <div class="bar">
+      <a class="home-btn" href="index.html" aria-label="All games"><img src="images/home-button.png" alt="" width="44" height="44"></a>
       <div class="bar-main">
-        <a class="back" href="index.html">← Games</a>
         <div id="roundLabel" class="round">Round 1</div>
         <div id="progress" class="progress"></div>
       </div>

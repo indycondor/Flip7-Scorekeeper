@@ -11,6 +11,7 @@ Plain HTML, CSS and JavaScript with no build step or dependencies, served by Git
 - `index.html` is the game picker. Its `GAMES` list holds each game's name, page, description and localStorage key.
 - Each game has its own page (`flip7.html`, `skyjo.html`, `farkle.html`) containing its rules and scoring logic. Flip 7 and Skyjo are round-based: everyone scores in any order, then Complete round. Farkle is turn-based: seat order, auto-advance, and a final round once someone reaches 10,000.
 - `shared.css` holds the styles every page uses. Game-only styles go in a `<style>` block on that game's page.
+- `images/` holds the logo art for the picker header, the home-screen and browser icons, and `home-button.png` (the icon used as the home link on each game page). `manifest.webmanifest` plus the icon `<link>` tags in each page's `<head>` set the icon and name ("Game Tracker") when someone adds the site to their phone's home screen. New pages need the same head tags.
 - `sounds/` holds audio clips (e.g. the Skyjo scream played by the SKYJO! button on `skyjo.html`).
 - Each game saves `{state, undoStack, over}` to its own localStorage key (`flip7-score-pad.v1`, `skyjo-score-pad.v1`, `farkle-score-pad.v1`). The picker reads `state` and `over` to show Resume or Game over. Never rename an existing key, or saved games are lost.
 - Colors are CSS variables on `:root` in `shared.css`. Any new color needs a light value plus dark values in both the `prefers-color-scheme: dark` block and the `[data-theme="dark"]` block.
