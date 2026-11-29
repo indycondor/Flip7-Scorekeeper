@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Farkle Score Pad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* Farkle-only: turn-based play, bigger numbers, quick-add keys, scoring chart */
+.t-total{font-size:2.1rem}
+.tile.up{border-color:var(--accent);border-style:solid;box-shadow:0 0 0 3px var(--accent-soft),var(--shadow)}
+.tile.done{opacity:.92}
+.t-warn{color:var(--bust);font-weight:600}
+.banner.final{background:var(--accent-soft)}
+.panel{max-height:100dvh;overflow-y:auto}
+.keys .key{min-height:52px}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.quick .key{font-size:1.15rem;min-height:48px;background:var(--accent-soft);color:var(--accent)}
+.pad-warn{margin:0;color:var(--bust);font-size:.88rem;font-weight:500}
+.chart{padding:0 16px 14px;display:grid;gap:14px}
+.chart table{font-size:.9rem}
+.chart td,.chart th{text-align:left;padding:7px 8px}
+.chart td:last-child{text-align:right;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.chart ul{margin:0;padding-left:18px;color:var(--muted);font-size:.88rem;display:grid;gap:4px}
+.chart ul b{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <section id="setup" class="setup" hidden>
+    <div>
+      <a class="back" href="index.html">← Games</a>
+      <h1>Farkle <span>Score Pad</span></h1>
+      <p class="lede">Enter players in turn order. On each turn, the player adds up what they banked and you type it in.</p>
+    </div>
+    <div id="names" class="names"></div>
+    <div class="row-actions">
+      <button id="addName" class="btn btn-ghost" type="button">+ Add player</button>
+    </div>
+    <p id="setupErr" class="err" role="alert"></p>
+    <button id="start" class="btn btn-primary btn-wide" type="button">Start game</button>
+    <div class="rules">
+      <span><b>First to 10,000</b> starts the final round. Everyone else gets one last turn, then the highest total wins.</span>
+      <span><b>Getting on the board:</b> your first score must be at least 500.</span>
+      <span><b>Three Farkles in a row</b> costs 1,000 points. The app applies it for you.</span>
+    </div>
+  </section>
+
+  <section id="game" hidden>
+    <div class="top">
+    <div class="bar">
+      <div class="bar-main">
+        <a class="back" href="index.html">← Games</a>
+        <div id="roundLabel" class="round">Round 1</div>
+        <div id="progress" class="progress"></div>
+      </div>
+      <button id="undo" class="pill-btn" type="button">Undo</button>
+      <button id="menuBtn" class="pill-btn" type="button">New game</button>
+    </div>
+    <button id="enter" class="btn btn-primary btn-wide complete" type="button" hidden></button>
+    </div>
+    <div id="banner" class="banner" hidden></div>
+    <div id="tiles" class="tiles"></div>
+    <details id="history" class="history">
+      <summary>Scores by round</summary>
+      <div class="tablewrap"><table id="table"></table></div>
+      <p class="hint">Tap any score to fix it. F is a Farkle.</p>
+    </details>
+    <details class="history">
+      <summary>How to score</summary>
+      <div class="chart">
+        <table>
+          <tbody>
+            <tr><td>Each 1</td><td>100</td></tr>
+            <tr><td>Each 5</td><td>50</td></tr>
+            <tr><td>Three 1s</td><td>1,000</td></tr>
+            <tr><td>Three 2s · 3s · 4s · 5s · 6s</td><td>200 · 300 · 400 · 500 · 600</td></tr>
+            <tr><td>Four of a kind</td><td>1,000</td></tr>
+            <tr><td>Five of a kind</td><td>2,000</td></tr>
+            <tr><td>Six of a kind</td><td>3,000</td></tr>
+            <tr><td>Straight 1–6</td><td>1,500</td></tr>
+            <tr><td>Three pairs</td><td>1,500</td></tr>
+            <tr><td>Four of a kind + a pair</td><td>1,500</td></tr>
+            <tr><td>Two triplets</td><td>2,500</td></tr>
+          </tbody>
+        </table>
+        <ul>
+          <li><b>Farkle:</b> no scoring dice in a roll. You lose all points from that turn.</li>
+          <li><b>Hot dice:</b> if all six dice score, you may roll all six again and keep adding.</li>
+          <li>Scoring dice only count from a single roll. Dice set aside on different rolls don't combine.</li>
+        </ul>
+      </div>
+    </details>
+    <p class="foot">Unofficial score pad. Scores are saved on this phone.</p>
+  </section>
+</div>
+
+<div id="pad" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="padName">
+    <div class="p-head">
+      <div><div id="padName" class="p-name"></div><div id="padSub" class="p-sub"></div></div>
+      <button id="padClose" class="icon-btn" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="display">
+      <div id="padNum" class="d-num ph">0</div>
+      <div id="padPrev" class="d-prev"></div>
+    </div>
+    <div class="quick" id="quick">
+      <button class="key" data-q="50" type="button">+50</button><button class="key" data-q="100" type="button">+100</button><button class="key" data-q="500" type="button">+500</button><button class="key" data-q="1000" type="button">+1000</button>
+    </div>
+    <div class="keys" id="keys">
+      <button class="key" data-k="1" type="button">1</button><button class="key" data-k="2" type="button">2</button><button class="key" data-k="3" type="button">3</button>
+      <button class="key" data-k="4" type="button">4</button><button class="key" data-k="5" type="button">5</button><button class="key" data-k="6" type="button">6</button>
+      <button class="key" data-k="7" type="button">7</button><button class="key" data-k="8" type="button">8</button><button class="key" data-k="9" type="button">9</button>
+      <button class="key sm" data-k="C" type="button">Clear</button><button class="key" data-k="0" type="button">0</button><button class="key sm" data-k="B" type="button" aria-label="Delete digit">⌫</button>
+    </div>
+    <p id="padWarn" class="pad-warn" role="status" hidden></p>
+    <div class="p-actions">
+      <button id="padFarkle" class="btn btn-bust" type="button">Farkle</button>
+      <button id="padAdd" class="btn btn-primary" type="button">Add</button>
+    </div>
+  </div>
+</div>
+
+<div id="menu" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="p-head">
+      <div class="p-name" id="menuTitle">New game</div>
+      <button id="menuClose" class="icon-btn" type="button" aria-label="Close">✕</button>
+    </div>
+    <p id="menuNote" class="menu-note">This clears the current scores. Undo can bring them back.</p>
+    <div class="menu-list">
+      <button id="rematch" class="btn btn-primary" type="button">Rematch with the same players</button>
+      <button id="changePlayers" class="btn btn-ghost" type="button">Change players</button>
+      <button id="menuCancel" class="btn btn-ghost" type="button">Keep playing</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function(){
+const TARGET = 10000, OPENING = 500, PENALTY = -1000, KEY = "farkle-score-pad.v1";
+const $ = id => document.getElementById(id);
+let state, undoStack;
+
+/* state: players in turn order; rounds[] = {pid: score} per full pass; current = this pass so far;
+   turn = seat index of the player rolling; final = {by, left: [pids still owed a last turn]} once someone reaches 10,000.
+   A score of 0 is a Farkle; -1000 is the three-Farkle penalty. */
+function fresh(players){ return {phase: players && players.length ? "game" : "setup", players: players || [], rounds: [], current: {}, turn: 0, final: null, done: false}; }
+function load(){ try { const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({state, undoStack: undoStack.slice(-60), over: state.phase === "game" && isOver()})); } catch(e){} }
+function pushUndo(){ undoStack.push(JSON.stringify(state)); if (undoStack.length > 60) undoStack.shift(); }
+function uid(){ return Math.random().toString(36).slice(2, 9); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function fmt(n){ return (n < 0 ? "−" : "") + Math.abs(n).toLocaleString("en-US"); }
+function ordinal(n){ const s = ["th","st","nd","rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+
+function total(pid){
+  let t = 0;
+  for (const r of state.rounds) if (r[pid] != null) t += r[pid];
+  if (state.current[pid] != null) t += state.current[pid];
+  return t;
+}
+function entries(pid){ const out = []; for (const r of state.rounds) if (r[pid] != null) out.push(r[pid]); if (state.current[pid] != null) out.push(state.current[pid]); return out; }
+function streak(pid){ const e = entries(pid); let n = 0; for (let i = e.length - 1; i >= 0 && e[i] === 0; i--) n++; return n; }
+function onBoard(pid){ return entries(pid).some(v => v > 0); }
+function enteredCount(){ return state.players.filter(p => state.current[p.id] != null).length; }
+function upPlayer(){ return state.players[state.turn] || state.players[0]; }
+function isOver(){ return !!state.done; }
+function result(){
+  if (!state.done) return null;
+  const ts = state.players.map(p => ({p, t: total(p.id)}));
+  const max = Math.max(...ts.map(x => x.t));
+  const leaders = ts.filter(x => x.t === max).map(x => x.p);
+  return {leaders, max, tie: leaders.length > 1};
+}
+
+/* ---------- Setup ---------- */
+let draftNames = [];
+function renderSetup(){
+  const box = $("names"); box.innerHTML = "";
+  draftNames.forEach((n, i) => {
+    const row = document.createElement("div"); row.className = "name-row";
+    row.innerHTML = `<span class="seat">${i+1}</span><input id="name-${i}" type="text" autocomplete="off" autocapitalize="words" enterkeyhint="next" maxlength="16" placeholder="Player ${i+1}" value="${esc(n)}"><button class="icon-btn" type="button" aria-label="Remove player ${i+1}">✕</button>`;
+    const input = row.querySelector("input");
+    input.addEventListener("input", () => { draftNames[i] = input.value; });
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter"){ e.preventDefault();
+        if (i === draftNames.length - 1){ if (input.value.trim()) { draftNames.push(""); renderSetup(); focusName(i+1); } }
+        else focusName(i+1);
+      }
+    });
+    row.querySelector("button").addEventListener("click", () => {
+      if (draftNames.length <= 2){ draftNames[i] = ""; } else draftNames.splice(i, 1);
+      renderSetup();
+    });
+    box.appendChild(row);
+  });
+}
+function focusName(i){ const el = $("name-" + i); if (el) el.focus(); }
+$("addName").addEventListener("click", () => { draftNames.push(""); renderSetup(); focusName(draftNames.length - 1); });
+$("start").addEventListener("click", () => {
+  const names = draftNames.map(n => n.trim()).filter(Boolean);
+  const lower = names.map(n => n.toLowerCase());
+  if (names.length < 2){ $("setupErr").textContent = "Add at least two players."; return; }
+  if (new Set(lower).size !== names.length){ $("setupErr").textContent = "Two players have the same name. Add an initial to tell them apart."; return; }
+  $("setupErr").textContent = "";
+  pushUndo();
+  const prev = state.players;
+  state = fresh(names.map(n => { const old = prev.find(p => p.name === n); return {id: old ? old.id : uid(), name: n}; }));
+  save(); render(); keepAwake();
+});
+
+/* ---------- Game ---------- */
+function render(){
+  $("setup").hidden = state.phase !== "setup";
+  $("game").hidden = state.phase !== "game";
+  if (state.phase === "setup"){
+    if (!draftNames.length) draftNames = state.players.length ? state.players.map(p => p.name) : ["", "", ""];
+    while (draftNames.length < 2) draftNames.push("");
+    renderSetup(); return;
+  }
+  const over = isOver(), res = result();
+  const n = state.players.length, up = upPlayer();
+  const next = state.players[(state.turn + 1) % n];
+  const roundsPlayed = state.rounds.length + (enteredCount() ? 1 : 0);
+  $("roundLabel").textContent = over ? "Final scores" : state.final ? "Final round" : "Round " + (state.rounds.length + 1);
+  $("progress").innerHTML = over
+    ? `${roundsPlayed} rounds played`
+    : state.final
+      ? `<b>${esc(up.name)}</b> is rolling · ${state.final.left.length} last turn${state.final.left.length === 1 ? "" : "s"} left`
+      : `<b>${esc(up.name)}</b> is rolling · ${esc(next.name)} is next`;
+  $("undo").disabled = !undoStack.length;
+  $("enter").hidden = over;
+  if (!over) $("enter").textContent = `Enter ${up.name}'s score`;
+
+  const banner = $("banner");
+  banner.classList.toggle("final", !over && !!state.final);
+  if (over){
+    const names = res.leaders.map(p => esc(p.name));
+    const title = res.tie ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]} tie` : `${names[0]} wins`;
+    banner.hidden = false;
+    banner.innerHTML = `<div><h2>${title}</h2><p>${fmt(res.max)} points after ${roundsPlayed} rounds</p></div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" data-act="rematch">Rematch</button><button class="btn btn-ghost" type="button" data-act="players">Change players</button></div>`;
+  } else if (state.final){
+    const by = state.players.find(p => p.id === state.final.by);
+    banner.hidden = false;
+    banner.innerHTML = `<div><h2>Final round</h2><p>${esc(by.name)} reached ${fmt(total(by.id))}. Everyone else gets one last turn to beat the top score.</p></div>`;
+  } else banner.hidden = true;
+
+  const totals = state.players.map(p => total(p.id));
+  const max = Math.max(...totals);
+  let order = state.players.map((p, i) => ({p, t: totals[i], seat: i}));
+  if (over) order.sort((a, b) => b.t - a.t);
+  $("tiles").innerHTML = order.map(({p, t, seat}) => {
+    const v = state.current[p.id], entered = v != null;
+    const isUp = !over && seat === state.turn;
+    const owed = state.final && state.final.left.includes(p.id);
+    const lead = max > 0 && t === max;
+    const rank = 1 + totals.filter(x => x > t).length;
+    const badge = lead ? `<span class="t-lead">${over ? "Winner" : "Lead"}</span>`
+      : max > 0 ? `<span class="t-rankbox"><span class="t-rank${rank <= 3 ? " r" + rank : ""}">${ordinal(rank)}</span><span class="t-behind" aria-hidden="true">−${fmt(max - t)}</span></span>` : "";
+    const pct = Math.max(0, Math.min(100, t / TARGET * 100));
+    const status = over ? "" : isUp ? `<span class="chip wait">Rolling</span>`
+      : entered ? (v > 0 ? `<span class="chip add">+${fmt(v)}</span>` : v === 0 ? `<span class="chip bust">Farkle</span>` : `<span class="chip bust">${fmt(v)}</span>`)
+      : state.final && !owed ? `<span class="chip pts">Done</span>` : "<span></span>";
+    const s = streak(p.id);
+    const right = !over && s > 0 ? `<span class="t-warn">${s} Farkle${s === 1 ? "" : "s"} in a row</span>`
+      : !over && !onBoard(p.id) ? `<span>Needs ${OPENING} to start</span>`
+      : `<span>${t >= TARGET ? "10,000+" : fmt(TARGET - t) + " to go"}</span>`;
+    return `<button type="button" class="tile ${isUp ? "up" : entered ? "done" : ""} ${lead ? "lead" : ""}" data-pid="${p.id}" ${over ? "disabled" : ""}
+      aria-label="${esc(p.name)}, ${t} points${lead || max <= 0 ? "" : ", " + ordinal(rank) + " place, " + (max - t) + " behind"}${isUp ? ", rolling now" : ""}">
+      <span class="t-top"><span class="t-name">${esc(p.name)}</span>${badge}</span>
+      <span class="t-total">${fmt(t)}</span>
+      <span class="t-bar"><i style="width:${pct}%"></i></span>
+      <span class="t-foot">${status}${right}</span>
+    </button>`;
+  }).join("");
+  renderTable();
+}
+
+function renderTable(){
+  const ps = state.players;
+  const show = v => v == null ? "–" : v === 0 ? '<span class="b">F</span>' : v < 0 ? `<span class="b">${fmt(v)}</span>` : fmt(v);
+  const cell = (r, p, v) => `<td><button type="button" data-r="${r}" data-p="${p.id}" ${v == null ? "disabled" : ""} aria-label="Edit ${esc(p.name)}, ${r === "c" ? "current round" : "round " + (r + 1)}">${show(v)}</button></td>`;
+  let h = `<thead><tr><th>Rd</th>${ps.map(p => `<th>${esc(p.name)}</th>`).join("")}</tr></thead><tbody>`;
+  state.rounds.forEach((r, i) => { h += `<tr><td>${i + 1}</td>${ps.map(p => cell(i, p, r[p.id])).join("")}</tr>`; });
+  if (enteredCount()) h += `<tr class="now"><td>${state.rounds.length + 1}</td>${ps.map(p => cell("c", p, state.current[p.id])).join("")}</tr>`;
+  if (!state.rounds.length && !enteredCount()) h += `<tr><td colspan="${ps.length + 1}" style="padding:12px 8px">No scores yet.</td></tr>`;
+  h += `</tbody><tfoot><tr><td>Total</td>${ps.map(p => `<td>${fmt(total(p.id))}</td>`).join("")}</tr></tfoot>`;
+  $("table").innerHTML = h;
+}
+
+/* The rolling player's turn: record it, apply final-round bookkeeping, pass the dice. */
+function takeTurn(val){
+  pushUndo();
+  const p = upPlayer(), n = state.players.length;
+  state.current[p.id] = val;
+  let note = "";
+  if (val === PENALTY) note = `Third Farkle in a row: ${p.name} loses 1,000`;
+  if (state.final){
+    state.final.left = state.final.left.filter(id => id !== p.id);
+    if (!state.final.left.length) state.done = true;
+  } else if (total(p.id) >= TARGET){
+    const left = [];
+    for (let i = 1; i < n; i++) left.push(state.players[(state.turn + i) % n].id);
+    state.final = {by: p.id, left};
+    note = `${p.name} reached ${fmt(total(p.id))}! Final round`;
+  }
+  if (state.done){
+    if (enteredCount()){ state.rounds.push(state.current); state.current = {}; }
+  } else {
+    state.turn = (state.turn + 1) % n;
+    if (state.turn === 0){ state.rounds.push(state.current); state.current = {}; }
+  }
+  save(); render();
+  if (note) toast(note);
+}
+function fixScore(pid, val, r){
+  pushUndo();
+  if (r === "c") state.current[pid] = val; else state.rounds[r][pid] = val;
+  save(); render();
+}
+
+$("tiles").addEventListener("click", e => {
+  const t = e.target.closest(".tile"); if (!t || t.disabled) return;
+  if (t.dataset.pid === upPlayer().id) openPad(t.dataset.pid, "turn");
+  else toast(`It's ${upPlayer().name}'s turn. Fix past scores in Scores by round.`);
+});
+$("enter").addEventListener("click", () => openPad(upPlayer().id, "turn"));
+$("table").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (b && !b.disabled) openPad(b.dataset.p, b.dataset.r === "c" ? "c" : +b.dataset.r); });
+$("undo").addEventListener("click", () => {
+  if (!undoStack.length) return;
+  state = JSON.parse(undoStack.pop()); draftNames = [];
+  save(); render(); toast("Undone");
+});
+$("banner").addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  if (b.dataset.act === "rematch") rematch(); else changePlayers();
+});
+
+/* ---------- Number pad ---------- */
+let pad = null; // {pid, r: "turn" | "c" | round index, buf, replace, existing}
+function openPad(pid, r){
+  const p = state.players.find(x => x.id === pid); if (!p) return;
+  const existing = r === "turn" ? null : r === "c" ? state.current[pid] : state.rounds[r][pid];
+  pad = {pid, r, buf: existing > 0 ? String(existing) : "", replace: existing > 0, existing};
+  $("padName").textContent = p.name;
+  $("padSub").textContent = r === "turn" ? (state.final ? "Last turn" : `Round ${state.rounds.length + 1}`) : `Fixing round ${r === "c" ? state.rounds.length + 1 : r + 1}`;
+  const s = streak(pid);
+  $("padFarkle").textContent = r === "turn" && s >= 2 ? "Farkle (−1,000)" : "Farkle";
+  $("pad").hidden = false;
+  drawPad();
+  $("padAdd").focus({preventScroll: true});
+}
+function closePad(){ $("pad").hidden = true; pad = null; }
+function drawPad(){
+  const num = $("padNum"), val = pad.buf ? +pad.buf : 0;
+  num.textContent = pad.buf ? fmt(val) : "0"; num.classList.toggle("ph", !pad.buf);
+  const base = total(pad.pid) - (pad.existing || 0);
+  $("padPrev").innerHTML = `Total ${fmt(base)} →<br><b>${fmt(base + val)}</b>`;
+  const low = pad.r === "turn" && !onBoard(pad.pid) && val > 0 && val < OPENING;
+  $("padWarn").hidden = !low;
+  if (low) $("padWarn").textContent = `Not on the board yet. A first score needs at least ${OPENING}.`;
+  $("padAdd").textContent = low ? "Add anyway" : pad.existing != null ? "Save" : "Add";
+  $("padAdd").disabled = !val;
+}
+function key(k){
+  if (!pad) return;
+  if (k === "B"){ pad.buf = pad.replace ? "" : pad.buf.slice(0, -1); pad.replace = false; }
+  else if (k === "C"){ pad.buf = ""; pad.replace = false; }
+  else {
+    if (pad.replace){ pad.buf = ""; pad.replace = false; }
+    if (pad.buf.length >= 5) return;
+    pad.buf = (pad.buf === "0" ? "" : pad.buf) + k;
+  }
+  drawPad();
+}
+function quick(amt){
+  if (!pad) return;
+  const base = pad.replace ? 0 : (+pad.buf || 0);
+  pad.replace = false;
+  pad.buf = String(Math.min(99999, base + amt));
+  drawPad();
+}
+function commit(val){
+  if (!pad) return;
+  const {pid, r} = pad; closePad();
+  if (r === "turn") takeTurn(val === 0 && streak(pid) >= 2 ? PENALTY : val);
+  else fixScore(pid, val, r);
+}
+$("keys").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) key(b.dataset.k); });
+$("quick").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) quick(+b.dataset.q); });
+$("padAdd").addEventListener("click", () => { if (pad && +pad.buf) commit(+pad.buf); });
+$("padFarkle").addEventListener("click", () => commit(0));
+$("padClose").addEventListener("click", closePad);
+$("pad").addEventListener("click", e => { if (e.target === $("pad")) closePad(); });
+document.addEventListener("keydown", e => {
+  if (!$("menu").hidden && e.key === "Escape"){ $("menu").hidden = true; return; }
+  if (!pad) return;
+  if (/^[0-9]$/.test(e.key)){ e.preventDefault(); key(e.key); }
+  else if (e.key === "Backspace"){ e.preventDefault(); key("B"); }
+  else if (e.key === "Enter"){ e.preventDefault(); if (+pad.buf) commit(+pad.buf); }
+  else if (e.key === "Escape") closePad();
+});
+
+/* ---------- Menu ---------- */
+function rematch(){ pushUndo(); state = fresh(state.players); $("menu").hidden = true; save(); render(); toast("New game. Same players."); }
+function changePlayers(){ pushUndo(); draftNames = state.players.map(p => p.name); state.phase = "setup"; $("menu").hidden = true; save(); render(); }
+$("menuBtn").addEventListener("click", () => {
+  const started = state.rounds.length || enteredCount();
+  $("menuNote").hidden = !started || isOver();
+  $("menu").hidden = false;
+});
+$("rematch").addEventListener("click", rematch);
+$("changePlayers").addEventListener("click", changePlayers);
+$("menuCancel").addEventListener("click", () => $("menu").hidden = true);
+$("menuClose").addEventListener("click", () => $("menu").hidden = true);
+$("menu").addEventListener("click", e => { if (e.target === $("menu")) $("menu").hidden = true; });
+
+/* ---------- Toast, wake lock ---------- */
+let toastTimer;
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 2600); }
+let lock = null;
+async function keepAwake(){ try { if (navigator.wakeLock && !lock) { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => lock = null); } } catch(e){} }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && state.phase === "game") keepAwake(); });
+document.addEventListener("pointerdown", () => { if (state.phase === "game") keepAwake(); }, {once: true});
+
+/* ---------- Boot ---------- */
+function start(){
+  const saved = load();
+  state = saved && saved.state ? saved.state : fresh();
+  undoStack = saved && Array.isArray(saved.undoStack) ? saved.undoStack : [];
+  if (!state.current) state.current = {};
+  if (typeof state.turn !== "number") state.turn = 0;
+  render();
+}
+start();
+})();
+</script>
+</body>
+</html>

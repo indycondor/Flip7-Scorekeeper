@@ -27,7 +27,8 @@
 /* To add a game: create its page, then add an entry here. `key` is the localStorage key the page saves under. */
 const GAMES = [
   {name: "Flip 7", href: "flip7.html", key: "flip7-score-pad.v1", desc: "Highest score wins. First to 200 ends the game."},
-  {name: "Skyjo",  href: "skyjo.html", key: "skyjo-score-pad.v1", desc: "Lowest score wins. The game ends when anyone reaches 100."}
+  {name: "Skyjo",  href: "skyjo.html", key: "skyjo-score-pad.v1", desc: "Lowest score wins. The game ends when anyone reaches 100."},
+  {name: "Farkle", href: "farkle.html", key: "farkle-score-pad.v1", desc: "Highest score wins. Reach 10,000 and everyone else gets one last turn."}
 ];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
