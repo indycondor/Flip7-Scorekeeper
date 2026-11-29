@@ -8,6 +8,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="shared.css">
+<style>
+/* Skyjo-only: floating button that plays the Skyjo scream */
+#game{padding-bottom:84px}
+.skyjo-btn{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6;
+  border:0;border-radius:999px;padding:0 20px;min-height:56px;background:var(--bust);color:#fff;
+  font-family:var(--display);font-weight:800;font-size:1.15rem;letter-spacing:.02em;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+:root[data-theme="dark"] .skyjo-btn{color:#2A0D0A}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .skyjo-btn{color:#2A0D0A}}
+.skyjo-btn:active{transform:scale(.94)}
+.skyjo-btn.go{animation:shake .45s ease-in-out}
+@keyframes shake{0%,100%{transform:none}20%{transform:rotate(-8deg) scale(1.08)}40%{transform:rotate(7deg) scale(1.08)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.skyjo-btn.go{animation:none}}
+</style>
 </head>
 <body>
 
@@ -52,6 +65,7 @@
       <p class="hint">Tap any score to fix it.</p>
     </details>
     <p class="foot">Unofficial score pad. Scores are saved on this phone.</p>
+    <button id="skyjoBtn" class="skyjo-btn" type="button" aria-label="Skyjo! Play the Skyjo scream">SKYJO!</button>
   </section>
 </div>
 
@@ -335,6 +349,14 @@ $("changePlayers").addEventListener("click", changePlayers);
 $("menuCancel").addEventListener("click", () => $("menu").hidden = true);
 $("menuClose").addEventListener("click", () => $("menu").hidden = true);
 $("menu").addEventListener("click", e => { if (e.target === $("menu")) $("menu").hidden = true; });
+
+/* ---------- Skyjo scream ---------- */
+const scream = new Audio("sounds/skyjo-scream.m4a"); scream.preload = "auto";
+$("skyjoBtn").addEventListener("click", () => {
+  const b = $("skyjoBtn");
+  try { scream.currentTime = 0; const p = scream.play(); if (p) p.catch(() => {}); } catch(e){}
+  b.classList.remove("go"); void b.offsetWidth; b.classList.add("go");
+});
 
 /* ---------- Toast, wake lock ---------- */
 let toastTimer;
