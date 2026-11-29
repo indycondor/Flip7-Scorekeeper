@@ -330,6 +330,7 @@ function render(){
   const max = Math.max(...totals);
   let order = state.players.map((p, i) => ({p, t: totals[i]}));
   if (over) order.sort((a, b) => b.t - a.t);
+  else order.sort((a, b) => (state.current[a.p.id] != null) - (state.current[b.p.id] != null));
   $("tiles").innerHTML = order.map(({p, t}) => {
     const v = state.current[p.id], entered = v != null;
     const lead = max > 0 && t === max;
