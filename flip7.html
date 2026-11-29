@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flip 7 Score Pad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+<div class="wrap">
+  <section id="setup" class="setup" hidden>
+    <div>
+      <a class="back" href="index.html">← Games</a>
+      <h1>Flip 7 <span>Score Pad</span></h1>
+      <p class="lede">Each player adds up their own cards and calls out their round score. You tap their name and type it in.</p>
+    </div>
+    <div id="names" class="names"></div>
+    <div class="row-actions">
+      <button id="addName" class="btn btn-ghost" type="button">+ Add player</button>
+    </div>
+    <p id="setupErr" class="err" role="alert"></p>
+    <button id="start" class="btn btn-primary btn-wide" type="button">Start game</button>
+    <div class="rules">
+      <span><b>First to 200</b> wins. When anyone reaches 200, the round finishes, then the highest total wins.</span>
+      <span><b>Tied at the top?</b> Play another round.</span>
+    </div>
+  </section>
+
+  <section id="game" hidden>
+    <div class="bar">
+      <div class="bar-main">
+        <a class="back" href="index.html">← Games</a>
+        <div id="roundLabel" class="round">Round 1</div>
+        <div id="progress" class="progress"></div>
+      </div>
+      <button id="undo" class="pill-btn" type="button">Undo</button>
+      <button id="menuBtn" class="pill-btn" type="button">New game</button>
+    </div>
+    <div id="banner" class="banner" hidden></div>
+    <div id="tiles" class="tiles"></div>
+    <details id="history" class="history">
+      <summary>Scores by round</summary>
+      <div class="tablewrap"><table id="table"></table></div>
+      <p class="hint">Tap any score to fix it.</p>
+    </details>
+    <p class="foot">Unofficial score pad. Scores are saved on this phone.</p>
+  </section>
+</div>
+
+<div id="pad" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="padName">
+    <div class="p-head">
+      <div><div id="padName" class="p-name"></div><div id="padSub" class="p-sub"></div></div>
+      <button id="padClose" class="icon-btn" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="display">
+      <div id="padNum" class="d-num ph">0</div>
+      <div id="padPrev" class="d-prev"></div>
+    </div>
+    <div class="keys" id="keys">
+      <button class="key" data-k="1" type="button">1</button><button class="key" data-k="2" type="button">2</button><button class="key" data-k="3" type="button">3</button>
+      <button class="key" data-k="4" type="button">4</button><button class="key" data-k="5" type="button">5</button><button class="key" data-k="6" type="button">6</button>
+      <button class="key" data-k="7" type="button">7</button><button class="key" data-k="8" type="button">8</button><button class="key" data-k="9" type="button">9</button>
+      <button class="key sm" data-k="C" type="button">Clear</button><button class="key" data-k="0" type="button">0</button><button class="key sm" data-k="B" type="button" aria-label="Delete digit">⌫</button>
+    </div>
+    <div class="p-actions">
+      <button id="padBust" class="btn btn-bust" type="button">Bust (0)</button>
+      <button id="padAdd" class="btn btn-primary" type="button">Add</button>
+    </div>
+    <button id="padRemove" class="link" type="button" hidden>Remove this round's entry</button>
+  </div>
+</div>
+
+<div id="menu" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="p-head">
+      <div class="p-name" id="menuTitle">New game</div>
+      <button id="menuClose" class="icon-btn" type="button" aria-label="Close">✕</button>
+    </div>
+    <p id="menuNote" class="menu-note">This clears the current scores. Undo can bring them back.</p>
+    <div class="menu-list">
+      <button id="rematch" class="btn btn-primary" type="button">Rematch with the same players</button>
+      <button id="changePlayers" class="btn btn-ghost" type="button">Change players</button>
+      <button id="menuCancel" class="btn btn-ghost" type="button">Keep playing</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function(){
+const TARGET = 200, KEY = "flip7-score-pad.v1";
+const $ = id => document.getElementById(id);
+let state, undoStack;
+
+function fresh(players){ return {phase: players && players.length ? "game" : "setup", players: players || [], rounds: [], current: {}}; }
+function load(){ try { const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({state, undoStack: undoStack.slice(-60), over: state.phase === "game" && isOver()})); } catch(e){} }
+function pushUndo(){ undoStack.push(JSON.stringify(state)); if (undoStack.length > 60) undoStack.shift(); }
+function uid(){ return Math.random().toString(36).slice(2, 9); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function total(pid, withCurrent){
+  let t = 0;
+  for (const r of state.rounds) if (r[pid] != null) t += r[pid];
+  if (withCurrent !== false && state.current[pid] != null) t += state.current[pid];
+  return t;
+}
+function ordinal(n){ const s = ["th","st","nd","rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+function enteredCount(){ return state.players.filter(p => state.current[p.id] != null).length; }
+function result(){
+  if (!state.rounds.length || enteredCount() > 0) return null;
+  const ts = state.players.map(p => ({p, t: total(p.id, false)}));
+  const max = Math.max(...ts.map(x => x.t));
+  if (max < TARGET) return null;
+  const leaders = ts.filter(x => x.t === max).map(x => x.p);
+  return {leaders, max, tie: leaders.length > 1};
+}
+function isOver(){ const r = result(); return !!(r && !r.tie); }
+
+/* ---------- Setup ---------- */
+let draftNames = [];
+function renderSetup(){
+  const box = $("names"); box.innerHTML = "";
+  draftNames.forEach((n, i) => {
+    const row = document.createElement("div"); row.className = "name-row";
+    row.innerHTML = `<span class="seat">${i+1}</span><input id="name-${i}" type="text" autocomplete="off" autocapitalize="words" enterkeyhint="next" maxlength="16" placeholder="Player ${i+1}" value="${esc(n)}"><button class="icon-btn" type="button" aria-label="Remove player ${i+1}">✕</button>`;
+    const input = row.querySelector("input");
+    input.addEventListener("input", () => { draftNames[i] = input.value; });
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter"){ e.preventDefault();
+        if (i === draftNames.length - 1){ if (input.value.trim()) { draftNames.push(""); renderSetup(); focusName(i+1); } }
+        else focusName(i+1);
+      }
+    });
+    row.querySelector("button").addEventListener("click", () => {
+      if (draftNames.length <= 2){ draftNames[i] = ""; } else draftNames.splice(i, 1);
+      renderSetup();
+    });
+    box.appendChild(row);
+  });
+}
+function focusName(i){ const el = $("name-" + i); if (el) el.focus(); }
+$("addName").addEventListener("click", () => { draftNames.push(""); renderSetup(); focusName(draftNames.length - 1); });
+$("start").addEventListener("click", () => {
+  const names = draftNames.map(n => n.trim()).filter(Boolean);
+  const lower = names.map(n => n.toLowerCase());
+  if (names.length < 2){ $("setupErr").textContent = "Add at least two players."; return; }
+  if (new Set(lower).size !== names.length){ $("setupErr").textContent = "Two players have the same name. Add an initial to tell them apart."; return; }
+  $("setupErr").textContent = "";
+  pushUndo();
+  const prev = state.players;
+  state = fresh(names.map(n => { const old = prev.find(p => p.name === n); return {id: old ? old.id : uid(), name: n}; }));
+  save(); render(); keepAwake();
+});
+
+/* ---------- Game ---------- */
+function render(){
+  $("setup").hidden = state.phase !== "setup";
+  $("game").hidden = state.phase !== "game";
+  if (state.phase === "setup"){
+    if (!draftNames.length) draftNames = state.players.length ? state.players.map(p => p.name) : ["", "", ""];
+    while (draftNames.length < 2) draftNames.push("");
+    renderSetup(); return;
+  }
+  const over = isOver(), res = result();
+  const n = state.players.length, done = enteredCount();
+  $("roundLabel").textContent = over ? "Final scores" : "Round " + (state.rounds.length + 1);
+  $("progress").innerHTML = over
+    ? `${state.rounds.length} rounds played`
+    : (done === 0 ? `Tap a player to enter their score` : `<b>${done} of ${n}</b> entered · ${n - done} to go`);
+  $("undo").disabled = !undoStack.length;
+
+  const banner = $("banner");
+  if (over){
+    const w = res.leaders[0];
+    banner.hidden = false;
+    banner.innerHTML = `<div><h2>${esc(w.name)} wins</h2><p>${res.max} points after ${state.rounds.length} rounds</p></div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" data-act="rematch">Rematch</button><button class="btn btn-ghost" type="button" data-act="players">Change players</button></div>`;
+  } else banner.hidden = true;
+
+  const totals = state.players.map(p => total(p.id));
+  const max = Math.max(...totals);
+  let order = state.players.map((p, i) => ({p, t: totals[i]}));
+  if (over) order.sort((a, b) => b.t - a.t);
+  else order.sort((a, b) => (state.current[a.p.id] != null) - (state.current[b.p.id] != null));
+  $("tiles").innerHTML = order.map(({p, t}) => {
+    const v = state.current[p.id], entered = v != null;
+    const lead = max > 0 && t === max;
+    const rank = 1 + totals.filter(x => x > t).length;
+    const badge = lead ? `<span class="t-lead">${over ? "Winner" : "Lead"}</span>`
+      : max > 0 ? `<span class="t-rankbox"><span class="t-rank${rank <= 3 ? " r" + rank : ""}">${ordinal(rank)}</span><span class="t-behind" aria-hidden="true">−${max - t}</span></span>` : "";
+    const pct = Math.min(100, t / TARGET * 100);
+    const status = over ? "" : entered
+      ? (v === 0 ? `<span class="chip bust">Bust</span>` : `<span class="chip add">+${v}</span>`)
+      : `<span class="chip wait">Waiting</span>`;
+    const togo = t >= TARGET ? "200+" : `${TARGET - t} left`;
+    return `<button type="button" class="tile ${over ? "" : entered ? "done" : "waiting"} ${lead ? "lead" : ""}" data-pid="${p.id}" ${over ? "disabled" : ""}
+      aria-label="${esc(p.name)}, ${t} points${lead || max <= 0 ? "" : ", " + ordinal(rank) + " place, " + (max - t) + " behind"}${entered ? ", entered " + v + " this round" : over ? "" : ", waiting"}">
+      <span class="t-top"><span class="t-name">${esc(p.name)}</span>${badge}</span>
+      <span class="t-total">${t}</span>
+      <span class="t-bar"><i style="width:${pct}%"></i></span>
+      <span class="t-foot">${status}<span>${togo}</span></span>
+    </button>`;
+  }).join("");
+  renderTable();
+}
+
+function renderTable(){
+  const ps = state.players;
+  const cell = (r, p, v) => `<td><button type="button" data-r="${r}" data-p="${p.id}" aria-label="Edit ${esc(p.name)}, ${r === "c" ? "current round" : "round " + (r + 1)}">${v == null ? "–" : v === 0 ? '<span class="b">0</span>' : v}</button></td>`;
+  let h = `<thead><tr><th>Rd</th>${ps.map(p => `<th>${esc(p.name)}</th>`).join("")}</tr></thead><tbody>`;
+  state.rounds.forEach((r, i) => { h += `<tr><td>${i + 1}</td>${ps.map(p => cell(i, p, r[p.id])).join("")}</tr>`; });
+  if (enteredCount()) h += `<tr class="now"><td>${state.rounds.length + 1}</td>${ps.map(p => cell("c", p, state.current[p.id])).join("")}</tr>`;
+  if (!state.rounds.length && !enteredCount()) h += `<tr><td colspan="${ps.length + 1}" style="padding:12px 8px">No scores yet.</td></tr>`;
+  h += `</tbody><tfoot><tr><td>Total</td>${ps.map(p => `<td>${total(p.id)}</td>`).join("")}</tr></tfoot>`;
+  $("table").innerHTML = h;
+}
+
+function setScore(pid, val, r){
+  pushUndo();
+  let finished = 0;
+  if (r === "c"){
+    if (val == null) delete state.current[pid]; else state.current[pid] = val;
+    if (state.players.every(p => state.current[p.id] != null)){
+      state.rounds.push(state.current); state.current = {}; finished = state.rounds.length;
+    }
+  } else {
+    state.rounds[r][pid] = val;
+  }
+  save(); render();
+  if (finished){
+    const res = result();
+    if (res && res.tie) toast(`Tied at ${res.max}. Play another round.`);
+    else if (!res){
+      toast(`Round ${finished} done`);
+    }
+  }
+}
+
+$("tiles").addEventListener("click", e => { const t = e.target.closest(".tile"); if (t && !t.disabled) openPad(t.dataset.pid, "c"); });
+$("table").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (b) openPad(b.dataset.p, b.dataset.r === "c" ? "c" : +b.dataset.r); });
+$("undo").addEventListener("click", () => {
+  if (!undoStack.length) return;
+  state = JSON.parse(undoStack.pop()); draftNames = [];
+  save(); render(); toast("Undone");
+});
+$("banner").addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  if (b.dataset.act === "rematch") rematch(); else changePlayers();
+});
+
+/* ---------- Number pad ---------- */
+let pad = null; // {pid, r, buf, replace}
+function openPad(pid, r){
+  const p = state.players.find(x => x.id === pid); if (!p) return;
+  const existing = r === "c" ? state.current[pid] : state.rounds[r][pid];
+  pad = {pid, r, buf: existing != null ? String(existing) : "", replace: existing != null, existing};
+  $("padName").textContent = p.name;
+  $("padSub").textContent = r === "c" ? `Round ${state.rounds.length + 1}` : `Fixing round ${r + 1}`;
+  $("padAdd").textContent = existing != null ? "Save" : "Add";
+  $("padRemove").hidden = !(r === "c" && existing != null);
+  $("pad").hidden = false;
+  drawPad();
+  $("padAdd").focus({preventScroll: true});
+}
+function closePad(){ $("pad").hidden = true; pad = null; }
+function drawPad(){
+  const num = $("padNum");
+  num.textContent = pad.buf || "0"; num.classList.toggle("ph", !pad.buf);
+  const base = total(pad.pid) - (pad.existing || 0);
+  const add = pad.buf ? +pad.buf : 0;
+  $("padPrev").innerHTML = `Total ${base} →<br><b>${base + add}</b>`;
+  $("padAdd").disabled = !pad.buf;
+}
+function key(k){
+  if (!pad) return;
+  if (k === "B"){ pad.buf = pad.replace ? "" : pad.buf.slice(0, -1); pad.replace = false; }
+  else if (k === "C"){ pad.buf = ""; pad.replace = false; }
+  else {
+    if (pad.replace){ pad.buf = ""; pad.replace = false; }
+    if (pad.buf.length >= 3) return;
+    pad.buf = (pad.buf === "0" ? "" : pad.buf) + k;
+  }
+  drawPad();
+}
+function commit(val){ if (!pad) return; const {pid, r} = pad; closePad(); setScore(pid, val, r); }
+$("keys").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) key(b.dataset.k); });
+$("padAdd").addEventListener("click", () => { if (pad && pad.buf) commit(+pad.buf); });
+$("padBust").addEventListener("click", () => commit(0));
+$("padRemove").addEventListener("click", () => commit(null));
+$("padClose").addEventListener("click", closePad);
+$("pad").addEventListener("click", e => { if (e.target === $("pad")) closePad(); });
+document.addEventListener("keydown", e => {
+  if (!$("menu").hidden && e.key === "Escape"){ $("menu").hidden = true; return; }
+  if (!pad) return;
+  if (/^[0-9]$/.test(e.key)){ e.preventDefault(); key(e.key); }
+  else if (e.key === "Backspace"){ e.preventDefault(); key("B"); }
+  else if (e.key === "Enter"){ e.preventDefault(); if (pad.buf) commit(+pad.buf); }
+  else if (e.key === "Escape") closePad();
+});
+
+/* ---------- Menu ---------- */
+function rematch(){ pushUndo(); state = fresh(state.players); $("menu").hidden = true; save(); render(); toast("New game. Same players."); }
+function changePlayers(){ pushUndo(); draftNames = state.players.map(p => p.name); state.phase = "setup"; $("menu").hidden = true; save(); render(); }
+$("menuBtn").addEventListener("click", () => {
+  const started = state.rounds.length || enteredCount();
+  $("menuNote").hidden = !started || isOver();
+  $("menu").hidden = false;
+});
+$("rematch").addEventListener("click", rematch);
+$("changePlayers").addEventListener("click", changePlayers);
+$("menuCancel").addEventListener("click", () => $("menu").hidden = true);
+$("menuClose").addEventListener("click", () => $("menu").hidden = true);
+$("menu").addEventListener("click", e => { if (e.target === $("menu")) $("menu").hidden = true; });
+
+/* ---------- Toast, wake lock ---------- */
+let toastTimer;
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 2200); }
+let lock = null;
+async function keepAwake(){ try { if (navigator.wakeLock && !lock) { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => lock = null); } } catch(e){} }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && state.phase === "game") keepAwake(); });
+document.addEventListener("pointerdown", () => { if (state.phase === "game") keepAwake(); }, {once: true});
+
+/* ---------- Boot ---------- */
+function start(){
+  const saved = load();
+  state = saved && saved.state ? saved.state : fresh();
+  undoStack = saved && Array.isArray(saved.undoStack) ? saved.undoStack : [];
+  if (!state.current) state.current = {};
+  render();
+}
+start();
+})();
+</script>
+</body>
+</html>
