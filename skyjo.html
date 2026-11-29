@@ -32,6 +32,7 @@
   </section>
 
   <section id="game" hidden>
+    <div class="top">
     <div class="bar">
       <div class="bar-main">
         <a class="back" href="index.html">← Games</a>
@@ -40,6 +41,8 @@
       </div>
       <button id="undo" class="pill-btn" type="button">Undo</button>
       <button id="menuBtn" class="pill-btn" type="button">New game</button>
+    </div>
+    <button id="complete" class="btn btn-primary btn-wide complete" type="button" hidden></button>
     </div>
     <div id="banner" class="banner" hidden></div>
     <div id="tiles" class="tiles"></div>
@@ -175,7 +178,12 @@ function render(){
   $("roundLabel").textContent = over ? "Final scores" : "Round " + (state.rounds.length + 1);
   $("progress").innerHTML = over
     ? `${state.rounds.length} rounds played`
-    : (done === 0 ? `Tap a player to enter their score` : `<b>${done} of ${n}</b> entered · ${n - done} to go`);
+    : done === 0 ? `Tap a player to enter their score`
+    : done === n ? `<b>All scores in.</b> Tap any player to fix a score.`
+    : `<b>${done} of ${n}</b> entered · ${n - done} to go`;
+  const ready = !over && done === n;
+  $("complete").hidden = !ready;
+  if (ready) $("complete").textContent = `Complete round ${state.rounds.length + 1}`;
   $("undo").disabled = !undoStack.length;
 
   const banner = $("banner");
@@ -228,21 +236,26 @@ function renderTable(){
 
 function setScore(pid, val, r){
   pushUndo();
-  let finished = 0;
   if (r === "c"){
     if (val == null) delete state.current[pid]; else state.current[pid] = val;
-    if (state.players.every(p => state.current[p.id] != null)){
-      state.rounds.push(state.current); state.current = {}; finished = state.rounds.length;
-    }
   } else {
     state.rounds[r][pid] = val;
   }
   save(); render();
+}
+function completeRound(){
+  if (!state.players.every(p => state.current[p.id] != null)) return;
+  pushUndo();
+  state.rounds.push(state.current); state.current = {};
+  const finished = state.rounds.length;
+  save(); render();
+  window.scrollTo({top: 0, behavior: "smooth"});
   if (finished){
     const res = result();
     if (!res) toast(`Round ${finished} done`);
   }
 }
+$("complete").addEventListener("click", completeRound);
 
 $("tiles").addEventListener("click", e => { const t = e.target.closest(".tile"); if (t && !t.disabled) openPad(t.dataset.pid, "c"); });
 $("table").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (b) openPad(b.dataset.p, b.dataset.r === "c" ? "c" : +b.dataset.r); });
