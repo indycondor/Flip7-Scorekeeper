@@ -23,6 +23,8 @@
 .keys .key{min-height:52px}
 .p-actions.three{grid-template-columns:1fr 1fr 1.4fr}
 td .s{color:var(--muted);font-weight:600}
+.name-row .icon-btn.mv{width:38px;font-size:1.05rem}
+.name-row .icon-btn:disabled{opacity:.3;cursor:default}
 .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .quick .key{font-size:1.15rem;min-height:48px;background:var(--accent-soft);color:var(--accent)}
 .pad-warn{margin:0;color:var(--bust);font-size:.88rem;font-weight:500}
@@ -41,11 +43,12 @@ td .s{color:var(--muted);font-weight:600}
     <div>
       <a class="home-btn" href="index.html" aria-label="All games"><img src="images/home-button.png" alt="" width="44" height="44"></a>
       <h1>Farkle <span>Score Pad</span></h1>
-      <p class="lede">Enter players in turn order. On each turn, the player adds up what they banked and you type it in.</p>
+      <p class="lede">Enter players in turn order. Use the arrows to rearrange, or shuffle to pick who goes first. On each turn, the player adds up what they banked and you type it in.</p>
     </div>
     <div id="names" class="names"></div>
     <div class="row-actions">
       <button id="addName" class="btn btn-ghost" type="button">+ Add player</button>
+      <button id="shuffle" class="btn btn-ghost" type="button">Shuffle order</button>
     </div>
     <p id="setupErr" class="err" role="alert"></p>
     <button id="start" class="btn btn-primary btn-wide" type="button">Start game</button>
@@ -195,7 +198,7 @@ function renderSetup(){
   const box = $("names"); box.innerHTML = "";
   draftNames.forEach((n, i) => {
     const row = document.createElement("div"); row.className = "name-row";
-    row.innerHTML = `<span class="seat">${i+1}</span><input id="name-${i}" type="text" autocomplete="off" autocapitalize="words" enterkeyhint="next" maxlength="16" placeholder="Player ${i+1}" value="${esc(n)}"><button class="icon-btn" type="button" aria-label="Remove player ${i+1}">✕</button>`;
+    row.innerHTML = `<span class="seat">${i+1}</span><input id="name-${i}" type="text" autocomplete="off" autocapitalize="words" enterkeyhint="next" maxlength="16" placeholder="Player ${i+1}" value="${esc(n)}"><button class="icon-btn mv" type="button" data-mv="-1" aria-label="Move player ${i+1} earlier" ${i === 0 ? "disabled" : ""}>↑</button><button class="icon-btn mv" type="button" data-mv="1" aria-label="Move player ${i+1} later" ${i === draftNames.length - 1 ? "disabled" : ""}>↓</button><button class="icon-btn" type="button" data-rm aria-label="Remove player ${i+1}">✕</button>`;
     const input = row.querySelector("input");
     input.addEventListener("input", () => { draftNames[i] = input.value; });
     input.addEventListener("keydown", e => {
@@ -204,15 +207,30 @@ function renderSetup(){
         else focusName(i+1);
       }
     });
-    row.querySelector("button").addEventListener("click", () => {
+    row.querySelector("[data-rm]").addEventListener("click", () => {
       if (draftNames.length <= 2){ draftNames[i] = ""; } else draftNames.splice(i, 1);
       renderSetup();
     });
+    row.querySelectorAll("[data-mv]").forEach(b => b.addEventListener("click", () => {
+      const d = +b.dataset.mv, j = i + d;
+      if (j < 0 || j >= draftNames.length) return;
+      [draftNames[i], draftNames[j]] = [draftNames[j], draftNames[i]];
+      renderSetup();
+      const again = document.querySelector(`#names .name-row:nth-child(${j + 1}) [data-mv="${d}"]`);
+      (again && !again.disabled ? again : $("name-" + j)).focus();
+    }));
     box.appendChild(row);
   });
 }
 function focusName(i){ const el = $("name-" + i); if (el) el.focus(); }
 $("addName").addEventListener("click", () => { draftNames.push(""); renderSetup(); focusName(draftNames.length - 1); });
+$("shuffle").addEventListener("click", () => {
+  const named = draftNames.filter(n => n.trim()), blanks = draftNames.length - named.length;
+  if (named.length < 2) return;
+  for (let i = named.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [named[i], named[j]] = [named[j], named[i]]; }
+  draftNames = named.concat(Array(blanks).fill(""));
+  renderSetup(); toast(`${named[0].trim()} goes first`);
+});
 $("start").addEventListener("click", () => {
   const names = draftNames.map(n => n.trim()).filter(Boolean);
   const lower = names.map(n => n.toLowerCase());
