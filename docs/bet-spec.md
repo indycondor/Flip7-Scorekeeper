@@ -63,7 +63,7 @@ From the publisher's photo: each sheet has **4 player columns**, each with rows 
 - Players entered in **rolling order**, adjustable with the ⠿ drag, arrows and Shuffle tools from Farkle. Roll order is only used to show who is rolling, so it's easy to see who rolled what and who gets booted.
 - **Card tier:** choose **one** of Simple, Challenging or Cutthroat for the whole game. No mixing.
 - **Protected first roll** option: when on, a Boot, ✕ or 2× on the first roll of a round doesn't count and is rolled again. *(Default: on.)*
-- **Round 1 without a card** option (default off). *(House rule from the rules file.)*
+- **Round 1 without a card** option (default on). *(House rule from the rules file.)*
 
 ### One round (vault)
 1. **Pick the Vault Card** flipped at the table, from a list filtered by tier (or "No card"). Its name and text stay visible all round.
@@ -115,6 +115,7 @@ The other 37 cards will be added as their text is confirmed. Until then the card
 
 ## Decisions (Nov 30, 2026)
 - **Protected first roll:** a setup option, on by default.
+- **Round 1 without a card:** a setup option, on by default.
 - **Card tier:** one tier per game, chosen at setup. No Mixed.
 - **Roll order:** players entered in rolling order and adjustable like Farkle; tracking the roller is just to show who rolled what and who gets booted.
 - **Ties after round 10:** shared win.

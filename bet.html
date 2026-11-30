@@ -129,7 +129,7 @@
         </div>
       </div>
       <label class="toggle"><span><b>Protected first roll</b><small>A Boot, ✕ or money bag on a round's first roll doesn't count. Roll again.</small></span><input id="optProtect" type="checkbox" checked></label>
-      <label class="toggle"><span><b>Round 1 without a card</b><small>House rule for teaching the game.</small></span><input id="optVanilla" type="checkbox"></label>
+      <label class="toggle"><span><b>Round 1 without a card</b><small>House rule for teaching the game.</small></span><input id="optVanilla" type="checkbox" checked></label>
     </div>
     <p id="setupErr" class="err" role="alert"></p>
     <button id="start" class="btn btn-primary btn-wide" type="button">Start game</button>
@@ -289,7 +289,7 @@ function newLive(){
 }
 function fresh(players, settings){
   const s = {phase: players && players.length ? "game" : "setup", players: players || [], rounds: [], cards: [], done: false,
-    settings: settings || {tier: "Simple", protect: true, vanilla: false}, live: null};
+    settings: settings || {tier: "Simple", protect: true, vanilla: true}, live: null};
   return s;
 }
 function load(){ try { const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; } catch(e){ return null; } }
@@ -413,7 +413,7 @@ function drawOpts(){
   $("optProtect").checked = !!draftSettings.protect;
   $("optVanilla").checked = !!draftSettings.vanilla;
 }
-let draftSettings = {tier: "Simple", protect: true, vanilla: false};
+let draftSettings = {tier: "Simple", protect: true, vanilla: true};
 $("tierSeg").addEventListener("click", e => { const b = e.target.closest("[data-tier]"); if (b){ draftSettings.tier = b.dataset.tier; drawOpts(); } });
 $("optProtect").addEventListener("change", e => { draftSettings.protect = e.target.checked; });
 $("optVanilla").addEventListener("change", e => { draftSettings.vanilla = e.target.checked; });
