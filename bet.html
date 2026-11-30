@@ -246,7 +246,7 @@
     <p id="menuNote" class="menu-note">This clears the current scores. Undo can bring them back.</p>
     <div class="menu-list">
       <button id="rematch" class="btn btn-primary" type="button">Rematch with the same players</button>
-      <button id="changePlayers" class="btn btn-ghost" type="button">Change players</button>
+      <button id="changePlayers" class="btn btn-ghost" type="button">Change players or rules</button>
       <button id="manualBtn" class="btn btn-ghost" type="button">Enter this round by hand…</button>
       <button id="menuCancel" class="btn btn-ghost" type="button">Keep playing</button>
     </div>
@@ -569,7 +569,7 @@ function render(){
     const title = res.tie ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]} tie` : `${names[0]} wins`;
     banner.hidden = false;
     banner.innerHTML = `<div><h2>${title}</h2><p>${money(res.max)} after ${ROUNDS} rounds</p></div>
-      <div class="row-actions"><button class="btn btn-primary" type="button" data-act="rematch">Rematch</button><button class="btn btn-ghost" type="button" data-act="players">Change players</button></div>`;
+      <div class="row-actions"><button class="btn btn-primary" type="button" data-act="rematch">Rematch</button><button class="btn btn-ghost" type="button" data-act="players">Change players or rules</button></div>`;
   } else banner.hidden = true;
 
   renderVault();

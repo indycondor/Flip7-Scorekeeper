@@ -102,6 +102,7 @@ The other 37 cards will be added as their text is confirmed. Until then the card
 - The Vault Card can be changed until the first roll of the round.
 - **Bailing:** tap player tiles to select them (green outline), then the bottom bar's **Bail N with $X** button. Cancel clears the selection.
 - **Boot:** a toast offers **Wrong player?**, which lists the players who were in and moves the Boot to the one picked.
+- **Change players or rules** (New game menu and end-of-game banner) goes back to setup, where players and the game options (tier, protected first roll, round 1 without a card) can be changed.
 - After a round ends, tapping a tile or a table cell fixes that player's amount before **Complete round**. The last round's button reads "Complete round 10 and finish".
 
 ### Scores
