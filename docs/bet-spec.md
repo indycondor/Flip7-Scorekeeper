@@ -2,7 +2,7 @@
 
 **Status:** Draft, not built. Open questions at the end.
 **Game:** BET. by JCR Games (designers Jason Hiatt, Craig Williamson, Ryan Halverson). Push-your-luck bank heist party game for 3–20 players. Overview: https://www.bet-thegame.com/
-**Rules source:** the owner's rules file, saved verbatim in [`bet-rules.md`](bet-rules.md). That file describes a digital version (random rolls, bots); this spec adapts it to a score pad used alongside the **physical die**, so the app records what was rolled rather than rolling.
+**Rules source:** the owner's rules file (not kept in the repo) plus the publisher's site and product photos. The app is a score pad used alongside the **physical die**: it records what was rolled rather than rolling.
 
 ## Game rules
 - **10 rounds ("vaults").** Highest total banked after round 10 wins.
@@ -52,7 +52,7 @@ One card per round, face up, applies to everyone. Tier is shown by the card's co
 | Challenging (gray) | **Getaway Car** | "When a thief rolls $100, add it to the vault pot. This thief secures a seat in the getaway car. If the ✕ is rolled later, they keep the vault pot." |
 | Cutthroat (dark) | **Hostage** | "On their turn, each thief must roll twice. That thief cannot bail until after their second roll." |
 
-**Cards from the owner's rules file (not found on any real card):** Head Start, Double Down, Safe Passage, Early Bird Bonus, Wire Cutter, Locked Doors, High Stakes, Tax Collector, Pickpocket, Sabotage, Winner Take All, Dead Man's Switch. See [`bet-rules.md`](bet-rules.md). Treat these as unverified; they may be invented or house rules.
+**Cards from the owner's rules file (not found on any real card):** Head Start, Double Down, Safe Passage, Early Bird Bonus, Wire Cutter, Locked Doors, High Stakes, Tax Collector, Pickpocket, Sabotage, Winner Take All, Dead Man's Switch. Treat these as unverified; they may be invented or house rules.
 
 ### Loot Ledger (real score pad)
 From the publisher's photo: each sheet has **4 player columns**, each with rows **1–10** and a **T** (total) row. The example shows round scores like 0, 40, 250, 650 and a total of 940, consistent with 10/20/50/100 faces.

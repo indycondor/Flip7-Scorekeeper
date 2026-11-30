@@ -7,7 +7,7 @@ One spec per game: how it scores, how the score pad behaves, and any open questi
 | [Flip 7](flip7-spec.md) | `flip7.html` | Live |
 | [Skyjo](skyjo-spec.md) | `skyjo.html` | Live |
 | [Farkle](farkle-spec.md) | `farkle.html` | Live |
-| [BET.](bet-spec.md) ([rules](bet-rules.md)) | — | Draft, open questions |
+| [BET.](bet-spec.md) | — | Draft, open questions |
 | [Hues and Cues](hues-and-cues-spec.md) | — | Paused |
 | [General turn scorer](general-scorer-spec.md) | — | Paused |
 
