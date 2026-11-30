@@ -24,18 +24,6 @@
 .skyjo-btn.go{animation:shake .45s ease-in-out}
 @keyframes shake{0%,100%{transform:none}20%{transform:rotate(-8deg) scale(1.08)}40%{transform:rotate(7deg) scale(1.08)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
 @media (prefers-reduced-motion:reduce){.skyjo-btn.go{animation:none}}
-/* Skyjo keypad: Type total | Add cards */
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--surface-2);border-radius:12px}
-.seg button{border:0;background:transparent;border-radius:9px;padding:8px;font-weight:600;font-size:.92rem;color:var(--muted);min-height:38px}
-.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
-.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
-.cards .key{min-height:50px;font-size:1.35rem}
-.cards .key.neg{background:var(--accent-soft);color:var(--accent)}
-.cards .wide3{grid-column:span 3}
-.cards .wide2{grid-column:span 2}
-.d-count{color:var(--muted);font-size:.8rem;margin-top:2px;max-width:30ch}
-.p-actions.solo{grid-template-columns:1fr}
-.panel{max-height:100dvh;overflow-y:auto}
 </style>
 </head>
 <body>
@@ -94,17 +82,9 @@
       <div><div id="padName" class="p-name"></div><div id="padSub" class="p-sub"></div></div>
       <button id="padClose" class="icon-btn" type="button" aria-label="Close">✕</button>
     </div>
-    <div class="seg" role="group" aria-label="How to enter the score">
-      <button id="modeType" type="button" aria-pressed="true">Type total</button>
-      <button id="modeCards" type="button" aria-pressed="false">Add cards</button>
-    </div>
     <div class="display">
-      <div><div id="padNum" class="d-num ph">0</div><div id="padCount" class="d-count" hidden></div></div>
+      <div id="padNum" class="d-num ph">0</div>
       <div id="padPrev" class="d-prev"></div>
-    </div>
-    <div class="cards" id="cards" hidden>
-      <button class="key neg" data-c="-2" type="button" aria-label="Add a -2 card">−2</button><button class="key neg" data-c="-1" type="button" aria-label="Add a -1 card">−1</button><button class="key" data-c="0" type="button" aria-label="Add a 0 card">0</button><button class="key" data-c="1" type="button" aria-label="Add a 1 card">1</button><button class="key" data-c="2" type="button" aria-label="Add a 2 card">2</button><button class="key" data-c="3" type="button" aria-label="Add a 3 card">3</button><button class="key" data-c="4" type="button" aria-label="Add a 4 card">4</button><button class="key" data-c="5" type="button" aria-label="Add a 5 card">5</button><button class="key" data-c="6" type="button" aria-label="Add a 6 card">6</button><button class="key" data-c="7" type="button" aria-label="Add a 7 card">7</button><button class="key" data-c="8" type="button" aria-label="Add a 8 card">8</button><button class="key" data-c="9" type="button" aria-label="Add a 9 card">9</button><button class="key" data-c="10" type="button" aria-label="Add a 10 card">10</button><button class="key" data-c="11" type="button" aria-label="Add a 11 card">11</button><button class="key" data-c="12" type="button" aria-label="Add a 12 card">12</button>
-      <button class="key sm wide3" data-c="C" type="button">Clear</button><button class="key sm wide2" data-c="B" type="button" aria-label="Remove last card">⌫</button>
     </div>
     <div class="keys" id="keys">
       <button class="key" data-k="1" type="button">1</button><button class="key" data-k="2" type="button">2</button><button class="key" data-k="3" type="button">3</button>
@@ -112,7 +92,7 @@
       <button class="key" data-k="7" type="button">7</button><button class="key" data-k="8" type="button">8</button><button class="key" data-k="9" type="button">9</button>
       <button class="key sm" data-k="C" type="button">Clear</button><button class="key" data-k="0" type="button">0</button><button class="key sm" data-k="B" type="button" aria-label="Delete digit">⌫</button>
     </div>
-    <div class="p-actions" id="padActions">
+    <div class="p-actions">
       <button id="padSign" class="btn btn-sign" type="button" aria-pressed="false">± Negative</button>
       <button id="padAdd" class="btn btn-primary" type="button">Add</button>
     </div>
@@ -329,16 +309,11 @@ $("banner").addEventListener("click", e => {
 });
 
 /* ---------- Number pad ---------- */
-/* Two ways to enter a score: type the total, or tap each card's value (-2 to 12) and let it add up.
-   The chosen mode is remembered on this phone. */
-const MODE_KEY = "skyjo-pad-mode";
-let padMode = "type";
-try { if (localStorage.getItem(MODE_KEY) === "cards") padMode = "cards"; } catch(e){}
-let pad = null; // {pid, r, buf, neg, replace, existing, cards: []}
+let pad = null; // {pid, r, buf, replace}
 function openPad(pid, r){
   const p = state.players.find(x => x.id === pid); if (!p) return;
   const existing = r === "c" ? state.current[pid] : state.rounds[r][pid];
-  pad = {pid, r, buf: existing != null ? String(Math.abs(existing)) : "", neg: existing != null && existing < 0, replace: existing != null, existing, cards: []};
+  pad = {pid, r, buf: existing != null ? String(Math.abs(existing)) : "", neg: existing != null && existing < 0, replace: existing != null, existing};
   $("padName").textContent = p.name;
   $("padSub").textContent = r === "c" ? `Round ${state.rounds.length + 1}` : `Fixing round ${r + 1}`;
   $("padAdd").textContent = existing != null ? "Save" : "Add";
@@ -348,41 +323,13 @@ function openPad(pid, r){
   $("padAdd").focus({preventScroll: true});
 }
 function closePad(){ $("pad").hidden = true; pad = null; }
-function canAdd(){ return padMode === "cards" ? pad.cards.length > 0 : !!pad.buf; }
 function drawPad(){
-  const num = $("padNum"), cardsMode = padMode === "cards";
-  $("modeType").setAttribute("aria-pressed", String(!cardsMode));
-  $("modeCards").setAttribute("aria-pressed", String(cardsMode));
-  $("keys").hidden = cardsMode; $("cards").hidden = !cardsMode; $("padSign").hidden = cardsMode;
-  $("padActions").classList.toggle("solo", cardsMode);
-  if (cardsMode){
-    num.textContent = fmt(padValue()); num.classList.toggle("ph", !pad.cards.length);
-    const n = pad.cards.length;
-    $("padCount").hidden = false;
-    $("padCount").textContent = n ? `${n} card${n === 1 ? "" : "s"}: ${pad.cards.map(fmt).join(" + ")}` : "Tap each card's value";
-  } else {
-    num.textContent = (pad.neg ? "−" : "") + (pad.buf || "0"); num.classList.toggle("ph", !pad.buf);
-    $("padCount").hidden = true;
-  }
+  const num = $("padNum");
+  num.textContent = (pad.neg ? "−" : "") + (pad.buf || "0"); num.classList.toggle("ph", !pad.buf);
   const base = total(pad.pid) - (pad.existing || 0);
   $("padPrev").innerHTML = `Total ${fmt(base)} →<br><b>${fmt(base + padValue())}</b>`;
   $("padSign").setAttribute("aria-pressed", String(pad.neg));
-  $("padAdd").disabled = !canAdd();
-}
-function setMode(m){
-  if (!pad || m === padMode) return;
-  if (m === "type" && pad.cards.length){ const v = padValue(); pad.buf = String(Math.abs(v)); pad.neg = v < 0; pad.replace = false; }
-  if (m === "cards") pad.cards = [];
-  padMode = m;
-  try { localStorage.setItem(MODE_KEY, m); } catch(e){}
-  drawPad();
-}
-function card(c){
-  if (!pad) return;
-  if (c === "C") pad.cards = [];
-  else if (c === "B") pad.cards.pop();
-  else if (pad.cards.length < 12) pad.cards.push(+c);
-  drawPad();
+  $("padAdd").disabled = !pad.buf;
 }
 function key(k){
   if (!pad) return;
@@ -395,17 +342,11 @@ function key(k){
   }
   drawPad();
 }
-function padValue(){
-  if (padMode === "cards") return pad.cards.reduce((a, b) => a + b, 0);
-  const n = pad.buf ? +pad.buf : 0; return pad.neg && n ? -n : n;
-}
+function padValue(){ const n = pad.buf ? +pad.buf : 0; return pad.neg && n ? -n : n; }
 function toggleSign(){ if (!pad) return; pad.neg = !pad.neg; pad.replace = false; drawPad(); }
 function commit(val){ if (!pad) return; const {pid, r} = pad; closePad(); setScore(pid, val, r); }
 $("keys").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) key(b.dataset.k); });
-$("padAdd").addEventListener("click", () => { if (pad && canAdd()) commit(padValue()); });
-$("cards").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (b) card(b.dataset.c); });
-$("modeType").addEventListener("click", () => setMode("type"));
-$("modeCards").addEventListener("click", () => setMode("cards"));
+$("padAdd").addEventListener("click", () => { if (pad && pad.buf) commit(padValue()); });
 $("padSign").addEventListener("click", toggleSign);
 $("padRemove").addEventListener("click", () => commit(null));
 $("padClose").addEventListener("click", closePad);
@@ -414,12 +355,6 @@ document.addEventListener("keydown", e => {
   if (!$("menu").hidden && e.key === "Escape"){ $("menu").hidden = true; return; }
   if (!$("lb").hidden && e.key === "Escape"){ $("lb").hidden = true; return; }
   if (!pad) return;
-  if (padMode === "cards"){
-    if (e.key === "Backspace"){ e.preventDefault(); card("B"); }
-    else if (e.key === "Enter"){ e.preventDefault(); if (canAdd()) commit(padValue()); }
-    else if (e.key === "Escape") closePad();
-    return;
-  }
   if (/^[0-9]$/.test(e.key)){ e.preventDefault(); key(e.key); }
   else if (e.key === "Backspace"){ e.preventDefault(); key("B"); }
   else if (e.key === "-"){ e.preventDefault(); toggleSign(); }
