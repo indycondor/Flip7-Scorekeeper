@@ -1,0 +1,28 @@
+# Game specs
+
+One spec per game: how it scores, how the score pad behaves, and any open questions. Update the spec in the same commit as any change to that game.
+
+| Game | Page | Status |
+|---|---|---|
+| [Flip 7](flip7-spec.md) | `flip7.html` | Live |
+| [Skyjo](skyjo-spec.md) | `skyjo.html` | Live |
+| [Farkle](farkle-spec.md) | `farkle.html` | Live |
+| [BET.](bet-spec.md) | — | Draft, open questions |
+| [Hues and Cues](hues-and-cues-spec.md) | — | Paused |
+| [General turn scorer](general-scorer-spec.md) | — | Paused |
+
+## Shared by every game page
+
+These apply to every live game. Specs below only note where a game differs.
+
+- **Setup:** add players (at least 2, no duplicate names). Typing a name suggests past players from the shared roster (`players.js`); tap to fill. Names are remembered when the game starts.
+- **Top bar:** home button (app icon, back to the picker), round label and progress line, then an action row: **Undo · Leaders · New game**.
+- **Tiles:** one per player with total, placement badge (gold Lead, silver 2nd, bronze 3rd, gray outline 4th+) and points from the leader. Progress bar color matches placement (gold, silver, bronze; blue for 4th+). Ties share a place.
+- **Leaders sheet:** every player ranked with place, total and gap from the leader, including scores entered this round.
+- **Scores by round:** table of every round, tap any cell to fix it; total row.
+- **Undo:** every score change, round completion and new game can be undone (last 60 steps).
+- **New game menu:** Rematch with the same players, Change players, or Keep playing.
+- **End of game:** winner banner with Rematch / Change players; tiles sorted by final standing.
+- **Saved on this phone:** each game in its own localStorage key; the picker shows Start / Ready / Resume · Round N / Game over.
+- **Screen stays awake** during a game where the browser supports it.
+- **Light and dark mode,** phone-first at about 390px wide.

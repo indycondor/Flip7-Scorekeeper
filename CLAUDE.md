@@ -19,6 +19,10 @@ Plain HTML, CSS and JavaScript with no build step or dependencies, served by Git
 - Colors are CSS variables on `:root` in `shared.css`. Any new color needs a light value plus dark values in both the `prefers-color-scheme: dark` block and the `[data-theme="dark"]` block.
 - It's a phone-first layout, so check changes at about 390px wide in both light and dark mode.
 
+## Specs
+
+`docs/` has one spec per game (`flip7-spec.md`, `skyjo-spec.md`, `farkle-spec.md`, plus drafts and paused ideas), indexed in `docs/README.md`. When you change a game, update its spec in the same commit. New games start as a draft spec there before any code.
+
 ## Version line
 
 `index.html` has `VERSION = {n, date}`, shown in the picker footer next to a Refresh button. Bump `n` by one and set `date` to today with every push, so phones can tell whether they have the latest copy. If you add a page or shared file, also add it to `FILES` (the list Refresh re-downloads).
