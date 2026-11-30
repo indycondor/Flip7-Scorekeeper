@@ -48,7 +48,7 @@ From the publisher's photo: each sheet has **4 player columns**, each with rows 
 ### Setup
 - Players entered in **rolling order**, adjustable with the ⠿ drag, arrows and Shuffle tools from Farkle. Roll order is only used to show who is rolling, so it's easy to see who rolled what and who gets booted.
 - **Card tier:** choose **one** of Simple, Challenging or Cutthroat for the whole game. No mixing.
-- **Protected first roll** option: when on, a Boot, ✕ or 2× on the first roll of a round doesn't count and is rolled again. *(Default: off.)*
+- **Protected first roll** option: when on, a Boot, ✕ or 2× on the first roll of a round doesn't count and is rolled again. *(Default: on.)*
 - **Round 1 without a card** option (default off). *(House rule from the rules file.)*
 
 ### One round (vault)
@@ -83,7 +83,7 @@ The other 37 cards will be added as their text is confirmed.
 - The owner's rules file gets the **flow** right (shared pot, bail, boot, red X, 10 rounds, three tiers) but its **die values and all 12 card names do not match** what's visible on the real components.
 
 ## Decisions (Nov 30, 2026)
-- **Protected first roll:** a setup option, not always on.
+- **Protected first roll:** a setup option, on by default.
 - **Card tier:** one tier per game, chosen at setup. No Mixed.
 - **Roll order:** players entered in rolling order and adjustable like Farkle; tracking the roller is just to show who rolled what and who gets booted.
 - **Ties after round 10:** shared win.
