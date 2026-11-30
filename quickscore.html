@@ -111,6 +111,7 @@
         <div id="roundLabel" class="round">Round 1</div>
         <div id="progress" class="progress"></div>
       </div>
+      <div class="game-mark" id="gameMark" data-icon="quick" data-name="Quick Score" aria-hidden="true"></div>
       <div class="bar-actions">
         <button id="undo" class="pill-btn" type="button">Undo</button>
         <button id="lbBtn" class="pill-btn" type="button">Leaders</button>
@@ -205,6 +206,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="players.js"></script>
+<script src="icons.js"></script>
 <script>
 (function(){
 const KEY = "quickscore-score-pad.v1";
@@ -433,12 +435,14 @@ function render(){
   const n = state.players.length, done = enteredCount(), up = state.players[state.turn];
   const rn = state.rounds.length + 1;
   $("roundLabel").textContent = over ? "Final scores" : g.goal === "rounds" ? `Round ${rn} of ${g.goalN}` : `Round ${rn}`;
-  const lead = `<b>${esc(gameName())}</b> · `;
+  const lead = "";
+  $("gameMark").dataset.name = gameName();
+  const gm = $("gameMark").querySelector(".gm-name"); if (gm) gm.textContent = gameName();
   $("progress").innerHTML = over ? `${esc(gameName())} · ${state.rounds.length} round${state.rounds.length === 1 ? "" : "s"} played`
-    : turnStyle() ? `${lead}${esc(up.name)}'s turn`
-    : done === 0 ? `${lead}tap a player to enter their score`
-    : done === n ? `${lead}<b>all scores in</b>`
-    : `${lead}${done} of ${n} entered`;
+    : turnStyle() ? `<b>${esc(up.name)}</b>'s turn`
+    : done === 0 ? `Tap a player to enter their score`
+    : done === n ? `<b>All scores in</b>`
+    : `<b>${done} of ${n}</b> entered`;
   $("undo").disabled = !undoStack.length;
   const ready = !over && !turnStyle() && done === n;
   const enterBtn = !over && turnStyle();

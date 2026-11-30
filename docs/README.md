@@ -16,7 +16,7 @@ One spec per game: how it scores, how the score pad behaves, and any open questi
 These apply to every live game. Specs below only note where a game differs.
 
 - **Setup:** add players (at least 2, no duplicate names). Typing a name suggests past players from the shared roster (`players.js`); tap to fill. Names are remembered when the game starts.
-- **Top bar:** home button (app icon, back to the picker), round label and progress line, then an action row: **Undo · Leaders · New game**.
+- **Top bar:** home button (app icon, back to the picker), round label and progress line, the **game's icon and name** at the top right (Quick Score shows the chosen game's name), then an action row: **Undo · Leaders · New game**.
 - **Tiles:** one per player with total, placement badge (gold Lead, silver 2nd, bronze 3rd, gray outline 4th+) and points from the leader. Progress bar color matches placement (gold, silver, bronze; blue for 4th+). Ties share a place.
 - **Leaders sheet:** every player ranked with place, total and gap from the leader, including scores entered this round.
 - **Scores by round:** table of every round, tap any cell to fix it; total row.

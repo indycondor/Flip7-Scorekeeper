@@ -150,6 +150,7 @@
         <div id="roundLabel" class="round">Round 1 of 10</div>
         <div id="progress" class="progress"></div>
       </div>
+      <div class="game-mark" id="gameMark" data-icon="bet" data-name="BET." aria-hidden="true"></div>
       <div class="bar-actions">
         <button id="undo" class="pill-btn" type="button">Undo</button>
         <button id="lbBtn" class="pill-btn" type="button">Leaders</button>
@@ -258,6 +259,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="players.js"></script>
+<script src="icons.js"></script>
 <script>
 (function(){
 const ROUNDS = 10, KEY = "bet-score-pad.v1";

@@ -57,7 +57,12 @@ h1,h2{font-family:var(--display);text-wrap:balance;margin:0}
 
 /* Game bar */
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-bottom:10px}
-.bar{padding-block:12px 0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px 12px}
+.bar{padding-block:12px 0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 12px}
+/* The game's icon and name, top right of each game screen */
+.game-mark{display:grid;justify-items:center;gap:3px;max-width:84px;text-align:center}
+.game-mark .g-icon{width:44px;height:44px;border-radius:12px}
+.game-mark .g-icon svg{width:42px;height:42px}
+.gm-name{font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:84px}
 .bar-actions{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .bar-actions .pill-btn{min-height:40px;padding:7px 8px}
 .complete{margin-top:10px;display:flex;justify-content:center;align-items:center;gap:8px;animation:pop .2s ease-out}
