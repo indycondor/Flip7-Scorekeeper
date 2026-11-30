@@ -65,7 +65,14 @@ One card per round, face up, applies to everyone. Drawn from the chosen tier; re
 - Like Skyjo: one row per vault 1–10 in the scores table, with totals, and tap a cell to fix it.
 - Dead Man's Switch is recorded as a −$300 adjustment in that round (the total can't go below $0).
 
+## Verification notes (Nov 30, 2026)
+- Web searches found **no published list of the Vault Cards** and no independent review. Only the publisher's site and the Amazon listing describe the game.
+- **None of the 12 card names in the rules file** (Head Start, Double Down, Pickpocket, Wire Cutter, …) appear anywhere online, including the publisher's site.
+- **The die may not match the rules file.** The image descriptions on the publisher's site mention a die "showing the **50, 20, and 10** point faces and a red '**+**' symbol" and a "**2x Jackpot**" face. The rules file has $100/$200/$300/$500 faces and a "Money Bag". The photos themselves are on an image host this environment can't reach.
+- Treat the die table and the 12 cards above as **unconfirmed** until checked against the physical game.
+
 ## Open questions
+0. **Die faces (again):** what is printed on each of the 12 faces of the real die? The site suggests 10 / 20 / 50 points, a 2x Jackpot, and a red "+" face.
 1. **40 cards vs 12:** the publisher's site says the box has 40 Vault Cards; the rules file defines 12. Are there 28 more (with their rules), or do only these 12 have rules the app needs to apply?
 2. **Mixing tiers:** the site says you can mix tiers; the rules file picks one tier per game. Offer **Mixed** as a setup option?
 3. **Tracking whose roll it is:** the rules file has the die going clockwise among IN players, so the app can know who rolled the boot. Is that OK, with a "wrong player?" fix, instead of always asking who rolled it?
