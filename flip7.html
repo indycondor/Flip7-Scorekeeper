@@ -42,8 +42,11 @@
         <div id="roundLabel" class="round">Round 1</div>
         <div id="progress" class="progress"></div>
       </div>
-      <button id="undo" class="pill-btn" type="button">Undo</button>
-      <button id="menuBtn" class="pill-btn" type="button">New game</button>
+      <div class="bar-actions">
+        <button id="undo" class="pill-btn" type="button">Undo</button>
+        <button id="lbBtn" class="pill-btn" type="button">Leaders</button>
+        <button id="menuBtn" class="pill-btn" type="button">New game</button>
+      </div>
     </div>
     <button id="complete" class="btn btn-primary btn-wide complete" type="button" hidden></button>
     </div>
@@ -79,6 +82,16 @@
       <button id="padAdd" class="btn btn-primary" type="button">Add</button>
     </div>
     <button id="padRemove" class="link" type="button" hidden>Remove this round's entry</button>
+  </div>
+</div>
+
+<div id="lb" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <div class="p-head">
+      <div><div class="p-name" id="lbTitle">Leaders</div><div id="lbSub" class="p-sub"></div></div>
+      <button id="lbClose" class="icon-btn" type="button" aria-label="Close">✕</button>
+    </div>
+    <ol id="lbList" class="lb"></ol>
   </div>
 </div>
 
@@ -315,12 +328,34 @@ $("padClose").addEventListener("click", closePad);
 $("pad").addEventListener("click", e => { if (e.target === $("pad")) closePad(); });
 document.addEventListener("keydown", e => {
   if (!$("menu").hidden && e.key === "Escape"){ $("menu").hidden = true; return; }
+  if (!$("lb").hidden && e.key === "Escape"){ $("lb").hidden = true; return; }
   if (!pad) return;
   if (/^[0-9]$/.test(e.key)){ e.preventDefault(); key(e.key); }
   else if (e.key === "Backspace"){ e.preventDefault(); key("B"); }
   else if (e.key === "Enter"){ e.preventDefault(); if (pad.buf) commit(+pad.buf); }
   else if (e.key === "Escape") closePad();
 });
+
+/* ---------- Leaders sheet: everyone ranked, any time ---------- */
+function openLeaders(){
+  const num = typeof fmt === "function" ? fmt : String;
+  const rows = state.players.map(p => ({p, t: total(p.id)}));
+  rows.sort((a, b) => b.t - a.t);
+  const best = rows.length ? rows[0].t : 0;
+  const any = state.rounds.length > 0 || enteredCount() > 0;
+  $("lbList").innerHTML = rows.map(({p, t}) => {
+    const rank = 1 + rows.filter(x => x.t > t).length;
+    const cls = rank === 1 ? "t-lead" : "t-rank" + (rank <= 3 ? " r" + rank : "");
+    const gap = t === best ? "" : "−" + num(best - t);
+    return `<li class="lb-row"><span class="lb-rank"><span class="${cls}">${any ? ordinal(rank) : "–"}</span></span><span class="lb-name">${esc(p.name)}</span><span class="lb-gap">${any ? gap : ""}</span><span class="lb-total">${num(t)}</span></li>`;
+  }).join("");
+  $("lbSub").textContent = !any ? "No scores yet" : isOver() ? "Final standings" : `Round ${state.rounds.length + 1}` + (enteredCount() ? " · includes scores entered this round" : "");
+  $("lb").hidden = false;
+  $("lbClose").focus({preventScroll: true});
+}
+$("lbBtn").addEventListener("click", openLeaders);
+$("lbClose").addEventListener("click", () => $("lb").hidden = true);
+$("lb").addEventListener("click", e => { if (e.target === $("lb")) $("lb").hidden = true; });
 
 /* ---------- Menu ---------- */
 function rematch(){ pushUndo(); state = fresh(state.players); $("menu").hidden = true; save(); render(); toast("New game. Same players."); }
