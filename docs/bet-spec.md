@@ -1,6 +1,6 @@
 # BET. — spec
 
-**Status:** Live (`bet.html`, localStorage `bet-score-pad.v1`). Open questions at the end.
+**Status:** Live but marked **Draft** in the app (`bet.html`, localStorage `bet-score-pad.v1`). Draft labels appear on the picker tile, the setup screen, the card picker and card panel (only 3 of 40 cards confirmed), and under the roll buttons (die values unconfirmed). Remove them once the cards and die are confirmed. Open questions at the end.
 **Game:** BET. by JCR Games (designers Jason Hiatt, Craig Williamson, Ryan Halverson). Push-your-luck bank heist party game for 3–20 players. Overview: https://www.bet-thegame.com/
 **Rules source:** the owner's rules file (not kept in the repo) plus the publisher's site and product photos. The app is a score pad used alongside the **physical die**: it records what was rolled rather than rolling.
 

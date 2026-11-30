@@ -45,7 +45,7 @@
 <script>
 (function(){
 /* Bump on every push so phones can tell whether they have the latest copy. */
-const VERSION = {n: 39, date: "Nov 30, 2026"};
+const VERSION = {n: 40, date: "Nov 30, 2026"};
 /* Files fetched fresh by the Refresh button before reloading. */
 const FILES = ["index.html", "shared.css", "players.js", "flip7.html", "skyjo.html", "farkle.html", "bet.html", "manifest.webmanifest"];
 
@@ -54,7 +54,7 @@ const GAMES = [
   {name: "Flip 7", href: "flip7.html", key: "flip7-score-pad.v1", desc: "Highest score wins. First to 200 ends the game."},
   {name: "Skyjo",  href: "skyjo.html", key: "skyjo-score-pad.v1", desc: "Lowest score wins. The game ends when anyone reaches 100."},
   {name: "Farkle", href: "farkle.html", key: "farkle-score-pad.v1", desc: "Highest score wins. Reach 10,000 and everyone else gets one last turn."},
-  {name: "BET.", href: "bet.html", key: "bet-score-pad.v1", desc: "Push-your-luck heist. Tap each roll; highest loot after 10 rounds wins."}
+  {name: "BET.", draft: true, href: "bet.html", key: "bet-score-pad.v1", desc: "Push-your-luck heist. Tap each roll; highest loot after 10 rounds wins."}
 ];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
@@ -111,7 +111,7 @@ drawRoster();
 document.getElementById("games").innerHTML = GAMES.map(g => {
   const s = status(g.key);
   return `<a class="game${s && s.live ? " live" : ""}" href="${g.href}">
-    <span class="g-name">${esc(g.name)}</span>
+    <span class="g-name">${esc(g.name)}${g.draft ? `<span class="draft-pill">Draft</span>` : ""}</span>
     <p class="g-desc">${esc(g.desc)}</p>
     <span class="g-status${s ? "" : " idle"}">${s ? esc(s.text) : "Start a new game →"}</span>
   </a>`;

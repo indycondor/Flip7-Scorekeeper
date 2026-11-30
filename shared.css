@@ -210,3 +210,9 @@ tfoot td{font-family:var(--display);font-weight:800;font-size:1.05rem;padding:10
 .roster-filter{font:inherit;font-size:1rem;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:100%}
 .roster-filter:focus{border-color:var(--accent);outline:none}
 .toast-undo{border:0;background:none;color:var(--accent-soft);font-weight:700;margin-left:10px;padding:2px 4px;text-decoration:underline}
+
+/* Draft markers (games still being confirmed) */
+.draft-pill{display:inline-block;vertical-align:middle;font-family:var(--body);font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);background:var(--gold-soft);border:1px dashed var(--gold);border-radius:999px;padding:2px 8px;margin-left:6px;line-height:1.4}
+.draft-note{margin:0;font-size:.82rem;color:var(--ink);background:var(--gold-soft);border-left:3px solid var(--gold);border-radius:8px;padding:8px 10px}
+.draft-note b{color:var(--gold)}
+.setup h1 .draft-pill,.picker h1 .draft-pill{color:var(--gold)}

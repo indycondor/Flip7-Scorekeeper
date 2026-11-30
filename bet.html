@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>BET. Score Pad</title>
+<title>BET. Score Pad (Draft)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
@@ -110,8 +110,9 @@
   <section id="setup" class="setup" hidden>
     <div>
       <a class="home-btn" href="index.html" aria-label="All games"><img src="images/home-button.png" alt="" width="44" height="44"></a>
-      <h1>BET. <span>Score Pad</span></h1>
+      <h1>BET. <span>Score Pad</span><span class="draft-pill">Draft</span></h1>
       <p class="lede">Enter thieves in rolling order. Drag ⠿ or use the arrows to rearrange, or shuffle to pick who rolls first. Tap each roll as it happens and the app keeps the vault pot.</p>
+      <p class="draft-note" style="margin-top:10px"><b>Draft:</b> this score pad is still being checked against the real game. Only 3 of the 40 Vault Cards are confirmed, and the die values ($20, $50, $100, $200) still need to be confirmed.</p>
     </div>
     <div id="names" class="names"></div>
     <div class="row-actions">
@@ -587,12 +588,13 @@ function renderVault(){
   if (!L.card){
     const tier = state.settings.tier, list = CARDS.filter(c => c.tier === tier);
     box.innerHTML = `<div class="pick-card"><h2>Flip the Vault Card</h2><p>${esc(tier)} tier. Pick the card that's face up for round ${state.rounds.length + 1}.</p>
+      <p class="draft-note"><b>Draft:</b> only 3 of the 40 Vault Cards are confirmed so far. The rest still need to be added. If your card isn't listed, pick "Another card" and apply its rule at the table.</p>
       ${list.map(c => `<button class="btn btn-ghost" type="button" data-card="${c.id}"><span>${esc(c.name)}</span><small>${esc(c.text)}</small></button>`).join("")}
       <button class="btn btn-ghost" type="button" data-card="other"><span>${OTHER.name}</span><small>${OTHER.text}</small></button></div>`;
     return;
   }
   const c = cardById(L.card), tier = c.tier || "";
-  const cardHtml = `<div class="vcard ${tier || "none"}"><div class="vc-top"><span class="vc-name">${esc(c.name)}</span>${tier ? `<span class="vc-tier">${esc(tier)}</span>` : ""}</div><p class="vc-text">${esc(c.text)}</p>
+  const cardHtml = `<div class="vcard ${tier || "none"}"><div class="vc-top"><span class="vc-name">${esc(c.name)}</span>${tier ? `<span class="vc-tier">${esc(tier)}</span>` : ""}${L.card !== "none" ? `<span class="draft-pill">Draft</span>` : ""}</div><p class="vc-text">${esc(c.text)}</p>
     ${L.rolls === 0 && !L.ended && L.card !== "none" ? `<button class="vc-change" type="button" data-act="change-card">Change</button>` : ""}</div>`;
   if (L.ended){
     const bust = L.reason === "busted";
@@ -607,6 +609,7 @@ function renderVault(){
     <div class="pot-row"><div><div class="pot-label">Vault pot</div><div class="pot">${money(L.pot)}</div></div>
     <div class="roller"><span>Roll ${L.rolls + 1}${hostageNote}</span><b>${esc(r.name)}</b><button type="button" data-act="change-roller">Change roller</button></div></div>
     <div class="faces">${FACES.map(f => `<button class="face ${f.id === "bag" ? "bag" : f.id === "boot" ? "boot" : f.id === "x" ? "bust" : ""}" type="button" data-face="${f.id}" aria-label="${esc(f.sub || f.label)}">${esc(f.label)}${f.sub ? `<small>${esc(f.sub)}</small>` : ""}</button>`).join("")}</div>
+    <p class="draft-note"><b>Draft:</b> die values ($20, $50, $100, $200) still need to be confirmed against the real die.</p>
     <p class="hint-line">${locked ? (state.settings.protect ? "First roll: only cash counts. Nobody can bail yet." : "Nobody can bail until the first roll.") : "Tap players to bail them out with the pot."}${L.alarmUsed ? " False alarm used." : ""}</p>
   </div>`;
 }
