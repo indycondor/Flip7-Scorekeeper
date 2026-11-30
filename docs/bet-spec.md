@@ -67,7 +67,12 @@ From the publisher's photo: each sheet has **4 player columns**, each with rows 
 
 ### One round (vault)
 1. **Pick the Vault Card** flipped at the table, from a list filtered by tier (or "No card"). Its name and text stay visible all round.
-2. **Roll buttons** (owner's current list): **$20, $50, $100, $200, Money Bag (2×), Boot, ✕**. Tap what came up. The pot updates and is shown large at the top, with the roll count and **whose roll it is** (auto-advancing clockwise among players still in).
+2. **Rolling:** the screen shows the pot (large), the roll count, and **who is on the roll**. Below it, one button per **unique** face: **$20, $50, $100, $200, Money Bag (2×), Boot, ✕**. The die has 12 faces with duplicates, but the app doesn't care how many of each there are. Tap what came up and the app:
+   - **Cash:** adds it to the pot.
+   - **Money Bag:** doubles the pot.
+   - **Boot:** marks the roller out with $0 (with a "wrong player?" fix).
+   - **✕:** ends the round.
+   - Then **moves the roll to the next player still in**, in rolling order. (Exception: under Hostage the same player rolls twice.)
 3. **Protected first roll** *(only if turned on at setup)*: Boot, ✕ or 2× on roll #1 shows "Vault locked — roll again" and changes nothing.
 4. **Bail ("I'm out!"):** tap one or more players still in, then confirm. Each banks the current pot. Not available before roll #1.
 5. **Boot:** marks **the current roller** as out with $0 and moves on. A "wrong player?" option lets the scorer pick someone else, as the owner asked.
@@ -107,9 +112,9 @@ The other 37 cards will be added as their text is confirmed.
 - **Roll order:** players entered in rolling order and adjustable like Farkle; tracking the roller is just to show who rolled what and who gets booted.
 - **Ties after round 10:** shared win.
 - **Manual fallback:** yes, but tucked away behind a confirmation so it can't be used by accident.
+- **Face counts don't matter:** the roll screen lists each unique face once.
 - **Getaway Car:** any player who rolls $100 gets a seat; holders play on normally (can bail, can be booted); on ✕ every holder still in banks the full pot. Details under "Vault Card effects in the app".
 
 ## Open questions
 0. **Die values:** is there a 10 face (it shows in the photos)? Is the top cash face $200 or $250?
-1. **Face counts:** how many of each face are on the die (10, 20, 50, 100, 2×, Boot, red X)? Twelve in total.
-2. **The other 37 cards:** names, tiers and exact text. Photos from the box are the only source found.
+1. **The other 37 cards:** names, tiers and exact text. Photos from the box are the only source found.
