@@ -46,19 +46,24 @@ From the publisher's photo: each sheet has **4 player columns**, each with rows 
 ## App design: live heist tracker
 
 ### Setup
-- Players, entered in **seating (clockwise) order**, with the ⠿ drag, arrows and Shuffle tools from Farkle, since roll order matters.
-- **Card tier:** Simple, Challenging, Cutthroat, or **Mixed** *(pending open question 4)*.
-- **Round 1 without a card** toggle (default off). *(House rule from the rules file.)*
+- Players entered in **rolling order**, adjustable with the ⠿ drag, arrows and Shuffle tools from Farkle. Roll order is only used to show who is rolling, so it's easy to see who rolled what and who gets booted.
+- **Card tier:** choose **one** of Simple, Challenging or Cutthroat for the whole game. No mixing.
+- **Protected first roll** option: when on, a Boot, ✕ or 2× on the first roll of a round doesn't count and is rolled again. *(Default: off.)*
+- **Round 1 without a card** option (default off). *(House rule from the rules file.)*
 
 ### One round (vault)
 1. **Pick the Vault Card** flipped at the table, from a list filtered by tier (or "No card"). Its name and text stay visible all round.
 2. **Roll buttons:** 10, 20, 50, 100, 2×, Boot, ✕. Tap what came up. The pot updates and is shown large at the top, with the roll count and **whose roll it is** (auto-advancing clockwise among players still in).
-3. **First-roll protection** *(if confirmed, open question 3)*: Boot, ✕ or 2× on roll #1 shows "Vault locked — roll again" and changes nothing.
+3. **Protected first roll** *(only if turned on at setup)*: Boot, ✕ or 2× on roll #1 shows "Vault locked — roll again" and changes nothing.
 4. **Bail ("I'm out!"):** tap one or more players still in, then confirm. Each banks the current pot. Not available before roll #1.
 5. **Boot:** marks **the current roller** as out with $0 and moves on. A "wrong player?" option lets the scorer pick someone else, as the owner asked.
 6. **✕:** everyone still in gets $0 and the round ends.
 7. **End of round:** when everyone is out, or on ✕. Then, as in Skyjo, a **Complete round** button appears so scores can be reviewed or fixed first.
 8. **Undo** reverses any single action.
+9. **Enter scores by hand** (manual fallback), for a round that wasn't tracked live. Built so it can't happen by accident:
+   - Not on the main screen: it sits in the **New game** menu as "Enter this round by hand…".
+   - Opens a confirmation explaining that it **replaces live tracking for round N** and discards any rolls already tapped this round, with a clearly labeled **Enter by hand** button and **Cancel** as the default.
+   - Then each player gets a typed amount for the round, and **Save round** completes it. Undo reverses the whole thing.
 
 ### Vault Card effects in the app
 Each card needs its own handling. For the three confirmed cards:
@@ -70,18 +75,21 @@ The other 37 cards will be added as their text is confirmed.
 
 ### Scores
 - Matches the Loot Ledger: rounds 1–10 and a total per player, with tap-to-fix in the scores table like Skyjo.
+- **Ties after round 10:** shared win ("Ann and Bo tie").
 
 ## Verification notes (Nov 30, 2026)
 - No published card list or independent review exists online; only the publisher's site and the Amazon listing (40 Vault Cards, d12, 100-sheet score pad, quick-start rulebook).
 - The publisher's product photos (viewed by allowing framerusercontent.com) confirmed the die faces, three real cards and the Loot Ledger layout above.
 - The owner's rules file gets the **flow** right (shared pot, bail, boot, red X, 10 rounds, three tiers) but its **die values and all 12 card names do not match** what's visible on the real components.
 
+## Decisions (Nov 30, 2026)
+- **Protected first roll:** a setup option, not always on.
+- **Card tier:** one tier per game, chosen at setup. No Mixed.
+- **Roll order:** players entered in rolling order and adjustable like Farkle; tracking the roller is just to show who rolled what and who gets booted.
+- **Ties after round 10:** shared win.
+- **Manual fallback:** yes, but tucked away behind a confirmation so it can't be used by accident.
+
 ## Open questions
 1. **Face counts:** how many of each face are on the die (10, 20, 50, 100, 2×, Boot, red X)? Twelve in total.
 2. **The other 37 cards:** names, tiers and exact text. Photos from the box are the only source found.
-3. **First-roll protection:** is that a real rule from the rulebook, or only in the rules file?
-4. **Mixing tiers:** the site says you can mix tiers. Offer **Mixed** as a setup option?
-5. **Tracking whose roll it is:** OK for the app to track the roller clockwise, with a "wrong player?" fix?
-6. **Ties after round 10:** shared win, or a tiebreaker?
-7. **Manual fallback:** a way to type what each player banked for a round, if it wasn't tracked live?
-8. **Getaway Car:** after rolling 100, does that thief keep rolling with everyone else (and can still be booted, or bail), with the car only protecting against the ✕?
+3. **Getaway Car:** after rolling 100, does that thief keep rolling with everyone else (and can still be booted, or bail), with the car only protecting against the ✕? *(Owner is thinking it over.)*
