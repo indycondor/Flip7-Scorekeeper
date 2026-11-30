@@ -12,37 +12,36 @@
 - The round ends when **everyone is out** (cashed out or booted) or on a **Busted / red X**. A lone player still IN keeps rolling.
 
 ### The die (12 faces)
-| Face | Count | Effect |
+Confirmed from the publisher's product photos (yellow d12): faces **10, 20, 50, 100**, a **Boot**, a **2× money bag** and a **red X**. How many of each face is not visible in the photos.
+
+| Face | Effect | Source |
 |---|---|---|
-| $100 | 2 | Add $100 to the pot |
-| $200 | 2 | Add $200 |
-| $300 | 2 | Add $300 |
-| $500 | 2 | Add $500 |
-| Money Bag | 1 | Double the pot |
-| Boot | 2 | The roller is **booted**: $0 this round, out. The pot stays for everyone else. |
-| Busted (red X) | 1 | Round over. Everyone still IN scores $0. |
+| 10, 20, 50, 100 | Add that amount to the vault pot | Photos; the Getaway Car card mentions rolling "$100" |
+| 2× money bag | Double the pot | Photos (2× printed on the bag); effect from rules file |
+| Boot | The roller is out with $0 this round; the pot stays for everyone else | Site + rules file |
+| Red X | Round over; everyone still in scores $0 | Site + rules file |
+
+Face counts per value: **unconfirmed.** (The rules file's $100/$200/$300/$500 values do not match the real die.)
 
 ### First roll protection
 - The first roll of a round must be a cash face. A **Boot, Busted or Money Bag on roll #1 is void**: nothing happens, no card effect is used up, and the player rolls again.
 - **Nobody can cash out before roll #1** lands, even if the pot already has money in it (Head Start).
 
 ### Vault Cards
-One card per round, face up, applies to everyone. Drawn from the chosen tier; reshuffle if the deck runs out. Optional house rule: **round 1 with no card**.
+One card per round, face up, applies to everyone. Tier is shown by the card's corner: **orange = Simple, gray = Challenging, dark brown = Cutthroat**. Cards call players "thieves", cashing out "bailing", and the pot the "vault pot".
 
-| Tier | Card | Effect |
+**Real cards confirmed from the publisher's photos (3 of 40):**
+
+| Tier | Card | Exact card text |
 |---|---|---|
-| Simple | Head Start | Pot starts at $300 |
-| Simple | Double Down | Cash rolls are doubled for rolls 1–3 |
-| Simple | Safe Passage | The first Boot after roll #1 is ignored (reroll) |
-| Simple | Early Bird Bonus | The first player to cash out gets +$200 |
-| Challenging | Wire Cutter | Each player has one token this round to cancel a Boot or Busted for themselves (on Busted only the token user survives) |
-| Challenging | Locked Doors | No cashing out until roll 3 |
-| Challenging | High Stakes | Money Bag triples the pot, but a Boot counts as Busted |
-| Challenging | Tax Collector | Cashing out costs a $150 fee (payout can't go below $0) |
-| Cutthroat | Pickpocket | When you cash out, steal $200 (or all of it, if less) from one player who already cashed out this round |
-| Cutthroat | Sabotage | If you roll a Boot, choose another IN player to be booted with you |
-| Cutthroat | Winner Take All | Only the last player to cash out keeps their payout; earlier cash-outs get $0 |
-| Cutthroat | Dead Man's Switch | Whoever rolls Busted loses $300 from their banked total (not below $0) |
+| Simple (orange) | **False Alarm** | "The first ✕ is deactivated, and the heist continues." |
+| Challenging (gray) | **Getaway Car** | "When a thief rolls $100, add it to the vault pot. This thief secures a seat in the getaway car. If the ✕ is rolled later, they keep the vault pot." |
+| Cutthroat (dark) | **Hostage** | "On their turn, each thief must roll twice. That thief cannot bail until after their second roll." |
+
+**Cards from the owner's rules file (not found on any real card):** Head Start, Double Down, Safe Passage, Early Bird Bonus, Wire Cutter, Locked Doors, High Stakes, Tax Collector, Pickpocket, Sabotage, Winner Take All, Dead Man's Switch. See [`bet-rules.md`](bet-rules.md). Treat these as unverified; they may be invented or house rules.
+
+### Loot Ledger (real score pad)
+From the publisher's photo: each sheet has **4 player columns**, each with rows **1–10** and a **T** (total) row. The example shows round scores like 0, 40, 250, 650 and a total of 940, consistent with 10/20/50/100 faces.
 
 ## App design: live heist tracker
 
@@ -66,17 +65,15 @@ One card per round, face up, applies to everyone. Drawn from the chosen tier; re
 - Dead Man's Switch is recorded as a −$300 adjustment in that round (the total can't go below $0).
 
 ## Verification notes (Nov 30, 2026)
-- Web searches found **no published list of the Vault Cards** and no independent review. Only the publisher's site and the Amazon listing describe the game.
-- **None of the 12 card names in the rules file** (Head Start, Double Down, Pickpocket, Wire Cutter, …) appear anywhere online, including the publisher's site.
-- **The die may not match the rules file.** The image descriptions on the publisher's site mention a die "showing the **50, 20, and 10** point faces and a red '**+**' symbol" and a "**2x Jackpot**" face. The rules file has $100/$200/$300/$500 faces and a "Money Bag". The photos themselves are on an image host this environment can't reach.
-- Treat the die table and the 12 cards above as **unconfirmed** until checked against the physical game.
+- No published card list or independent review exists online; only the publisher's site and the Amazon listing (40 Vault Cards, d12, 100-sheet score pad, quick-start rulebook).
+- The publisher's product photos (viewed by allowing framerusercontent.com) confirmed the die faces, three real cards and the Loot Ledger layout above.
+- The owner's rules file gets the **flow** right (shared pot, bail, boot, red X, 10 rounds, three tiers) but its **die values and all 12 card names do not match** what's visible on the real components.
 
 ## Open questions
-0. **Die faces (again):** what is printed on each of the 12 faces of the real die? The site suggests 10 / 20 / 50 points, a 2x Jackpot, and a red "+" face.
-1. **40 cards vs 12:** the publisher's site says the box has 40 Vault Cards; the rules file defines 12. Are there 28 more (with their rules), or do only these 12 have rules the app needs to apply?
-2. **Mixing tiers:** the site says you can mix tiers; the rules file picks one tier per game. Offer **Mixed** as a setup option?
-3. **Tracking whose roll it is:** the rules file has the die going clockwise among IN players, so the app can know who rolled the boot. Is that OK, with a "wrong player?" fix, instead of always asking who rolled it?
-4. **Early Bird with several players out at once:** if two players cash out together, who gets the +$200?
-5. **Ties after vault 10:** shared win, or a tiebreaker? (Not in the rules file.)
-6. **Manual fallback:** a way to just type what each player banked for a vault, if it wasn't tracked live? (App design choice, not a rule.)
-7. **Is the rules file official?** It reads like a spec for a digital version. Does it match the printed rulebook from the box?
+1. **Face counts:** how many of each face are on the die (10, 20, 50, 100, 2×, Boot, red X)? Twelve in total.
+2. **The other 37 cards:** names, tiers and exact text. Photos from the box are the only source found.
+3. **First-roll protection:** is that a real rule from the rulebook, or only in the rules file?
+4. **Mixing tiers:** the site says you can mix tiers. Offer **Mixed** as a setup option?
+5. **Tracking whose roll it is:** OK for the app to track the roller clockwise, with a "wrong player?" fix?
+6. **Ties after round 10:** shared win, or a tiebreaker?
+7. **Manual fallback:** a way to type what each player banked for a round, if it wasn't tracked live?
