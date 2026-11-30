@@ -1,7 +1,7 @@
 # Quick Score — spec
 
-**Status:** Spec ready, not built.
-**Page / storage (planned):** `quickscore.html`, localStorage `quickscore-score-pad.v1`.
+**Status:** Live.
+**Page / storage:** `quickscore.html`, localStorage `quickscore-score-pad.v1`.
 
 A score pad for any game, set up on the start screen. One tile on the picker covers both round-based games (Rummy, Hearts) and turn-based ones (Scrabble), using a **Play style** setting. Presets fill in the settings for common games.
 
@@ -76,6 +76,13 @@ Leaders sheet, scores-by-round table with tap-to-fix, Undo, Rematch (same player
 - **Presets:** Rummy 500, Gin Rummy, Hearts, Golf, Uno, Scrabble, Custom.
 - **Dealer marker** included, rotating each round.
 - **Ties** share the win.
+
+## Built details (Nov 30, 2026)
+- Editing any setting after picking a preset un-highlights the preset (the values stay).
+- In Turn by turn, the pinned button reads **Enter [name]'s score**; fixing a past score from the table never moves the turn.
+- **End game now** keeps any scores already entered for the unfinished round as a partial round.
+- The picker tile and the game screen show the game name (e.g. "Rummy 500 · Resume · Round 3"); the browser tab reads "Rummy 500 · Quick Score".
+- The dealer is shown as a round **D** badge next to the player's name. **Change dealer** is in the New game menu when the marker is on.
 
 ## Not in this version
 - **Saved custom setups** (e.g. remembering your own house rules under a name). Could be added later.

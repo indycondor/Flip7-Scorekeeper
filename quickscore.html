@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quick Score</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="shared.css">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Game Tracker">
+<style>
+/* Quick Score-only: presets and settings, dealer button, turn highlight */
+.name-row .icon-btn.mv{width:38px;font-size:1.05rem}
+.name-row{position:relative}
+.name-row .grip{width:36px;height:44px;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:3px;color:var(--muted);font-weight:600;font-size:.85rem;
+  cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:10px}
+.name-row .grip .dots{font-size:1.05rem;line-height:1;opacity:.7}
+.names.sorting .name-row{transition:transform .15s ease}
+.names.sorting .name-row.dragging{transition:none;z-index:2;cursor:grabbing;background:var(--bg);border-radius:14px}
+.name-row.dragging input{box-shadow:0 8px 22px rgba(0,0,0,.22);border-color:var(--accent)}
+.name-row.dragging .grip{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.names.sorting .name-row{transition:none}}
+.name-row .icon-btn:disabled{opacity:.3;cursor:default}
+.opts{display:grid;gap:16px;background:var(--surface);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.opts h2{font-size:1.1rem}
+.opt-label{font-weight:600;font-size:.92rem;margin-bottom:6px;display:block}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.presets button{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 6px;font-weight:600;font-size:.88rem;min-height:44px;color:var(--ink)}
+.presets button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.seg{display:grid;gap:4px;padding:4px;background:var(--surface-2);border-radius:12px}
+.seg.two{grid-template-columns:1fr 1fr}.seg.three{grid-template-columns:repeat(3,1fr)}
+.seg button{border:0;background:transparent;border-radius:9px;padding:9px 4px;font-weight:600;font-size:.88rem;color:var(--muted);min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.goal-n{display:flex;align-items:center;gap:10px;margin-top:8px}
+.goal-n input,.name-input{font:inherit;font-size:1.05rem;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.goal-n input{width:120px;text-align:right}
+.name-input{width:100%}
+.goal-n input:focus,.name-input:focus{border-color:var(--accent);outline:none}
+.goal-n span{color:var(--muted);font-size:.9rem}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer}
+.toggle span{display:grid;gap:2px}
+.toggle small{color:var(--muted);font-size:.82rem}
+.toggle input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.t-name-wrap{display:flex;align-items:center;gap:6px;min-width:0}
+.deal{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.7rem;font-weight:800;color:var(--ink);background:var(--surface);border:2px solid var(--ink);line-height:1}
+.tile.up{border-color:var(--accent);border-style:solid;box-shadow:0 0 0 3px var(--accent-soft),var(--shadow)}
+.t-total{font-size:2.3rem}
+.who{display:grid;gap:8px}
+.danger-note{background:var(--bust-soft);color:var(--ink);border-radius:12px;padding:12px;margin:0;font-size:.9rem}
+.panel{max-height:100dvh;overflow-y:auto}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <section id="setup" class="setup" hidden>
+    <div>
+      <a class="home-btn" href="index.html" aria-label="All games"><img src="images/home-button.png" alt="" width="44" height="44"></a>
+      <h1>Quick <span>Score</span></h1>
+      <p class="lede">Score any game. Pick a preset or set your own rules, and enter players in seating order. Drag ⠿ or use the arrows to rearrange.</p>
+    </div>
+    <div class="opts">
+      <div>
+        <span class="opt-label" id="presetLabel">Preset</span>
+        <div class="presets" role="group" aria-labelledby="presetLabel" id="presets"></div>
+      </div>
+      <label><span class="opt-label">Game name</span><input id="gameName" class="name-input" type="text" maxlength="24" autocomplete="off" placeholder="Quick Score"></label>
+      <div>
+        <span class="opt-label" id="styleLabel">Play style</span>
+        <div class="seg two" role="group" aria-labelledby="styleLabel" id="segStyle">
+          <button type="button" data-v="round">By round</button><button type="button" data-v="turn">Turn by turn</button>
+        </div>
+      </div>
+      <div>
+        <span class="opt-label" id="winsLabel">Who wins</span>
+        <div class="seg two" role="group" aria-labelledby="winsLabel" id="segWins">
+          <button type="button" data-v="high">Highest total</button><button type="button" data-v="low">Lowest total</button>
+        </div>
+      </div>
+      <div>
+        <span class="opt-label" id="goalLabel">Goal</span>
+        <div class="seg three" role="group" aria-labelledby="goalLabel" id="segGoal">
+          <button type="button" data-v="score">Score</button><button type="button" data-v="rounds">Rounds</button><button type="button" data-v="none">No limit</button>
+        </div>
+        <div class="goal-n" id="goalRow"><input id="goalN" type="number" inputmode="numeric" min="1" step="1" aria-label="Goal"><span id="goalHint"></span></div>
+      </div>
+      <label class="toggle"><span><b>Negative scores</b><small>Adds a ± key to the keypad.</small></span><input id="optNeg" type="checkbox"></label>
+      <label class="toggle"><span><b>Dealer marker</b><small>A D badge that moves to the next player each round.</small></span><input id="optDealer" type="checkbox"></label>
+    </div>
+    <div>
+      <span class="opt-label">Players</span>
+      <div id="names" class="names"></div>
+    </div>
+    <div class="row-actions">
+      <button id="addName" class="btn btn-ghost" type="button">+ Add player</button>
+      <button id="shuffle" class="btn btn-ghost" type="button">Shuffle order</button>
+    </div>
+    <p id="setupErr" class="err" role="alert"></p>
+    <button id="start" class="btn btn-primary btn-wide" type="button">Start game</button>
+  </section>
+
+  <section id="game" hidden>
+    <div class="top">
+    <div class="bar">
+      <a class="home-btn" href="index.html" aria-label="All games"><img src="images/home-button.png" alt="" width="44" height="44"></a>
+      <div class="bar-main">
+        <div id="roundLabel" class="round">Round 1</div>
+        <div id="progress" class="progress"></div>
+      </div>
+      <div class="bar-actions">
+        <button id="undo" class="pill-btn" type="button">Undo</button>
+        <button id="lbBtn" class="pill-btn" type="button">Leaders</button>
+        <button id="menuBtn" class="pill-btn" type="button">New game</button>
+      </div>
+    </div>
+    <button id="complete" class="btn btn-primary btn-wide complete" type="button" hidden></button>
+    </div>
+    <div id="banner" class="banner" hidden></div>
+    <div id="tiles" class="tiles"></div>
+    <details id="history" class="history">
+      <summary>Scores by round</summary>
+      <div class="tablewrap"><table id="table"></table></div>
+      <p class="hint">Tap any score to fix it.</p>
+    </details>
+    <p class="foot">Scores are saved on this phone.</p>
+  </section>
+</div>
+
+<div id="pad" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="padName">
+    <div class="p-head">
+      <div><div id="padName" class="p-name"></div><div id="padSub" class="p-sub"></div></div>
+      <button id="padClose" class="icon-btn" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="display">
+      <div id="padNum" class="d-num ph">0</div>
+      <div id="padPrev" class="d-prev"></div>
+    </div>
+    <div class="keys" id="keys">
+      <button class="key" data-k="1" type="button">1</button><button class="key" data-k="2" type="button">2</button><button class="key" data-k="3" type="button">3</button>
+      <button class="key" data-k="4" type="button">4</button><button class="key" data-k="5" type="button">5</button><button class="key" data-k="6" type="button">6</button>
+      <button class="key" data-k="7" type="button">7</button><button class="key" data-k="8" type="button">8</button><button class="key" data-k="9" type="button">9</button>
+      <button class="key sm" data-k="C" type="button">Clear</button><button class="key" data-k="0" type="button">0</button><button class="key sm" data-k="B" type="button" aria-label="Delete digit">⌫</button>
+    </div>
+    <div class="p-actions" id="padActions">
+      <button id="padSign" class="btn btn-sign" type="button" aria-pressed="false">± Negative</button>
+      <button id="padAdd" class="btn btn-primary" type="button">Add</button>
+    </div>
+    <button id="padRemove" class="link" type="button" hidden>Remove this round's entry</button>
+  </div>
+</div>
+
+<div id="whoSheet" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="whoTitle">
+    <div class="p-head">
+      <div><div class="p-name" id="whoTitle">Who deals?</div><div class="p-sub">The dealer moves to the next player each round.</div></div>
+      <button id="whoClose" class="icon-btn" type="button" aria-label="Close">✕</button>
+    </div>
+    <div id="whoList" class="who"></div>
+  </div>
+</div>
+
+<div id="endAsk" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+    <div class="p-head"><div class="p-name" id="endTitle">End the game now?</div></div>
+    <p class="danger-note" id="endNote"></p>
+    <div class="menu-list">
+      <button id="endCancel" class="btn btn-primary" type="button">Keep playing</button>
+      <button id="endGo" class="btn btn-ghost" type="button">End game now</button>
+    </div>
+  </div>
+</div>
+
+<div id="lb" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <div class="p-head">
+      <div><div class="p-name" id="lbTitle">Leaders</div><div id="lbSub" class="p-sub"></div></div>
+      <button id="lbClose" class="icon-btn" type="button" aria-label="Close">✕</button>
+    </div>
+    <ol id="lbList" class="lb"></ol>
+  </div>
+</div>
+
+<div id="menu" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="p-head">
+      <div class="p-name" id="menuTitle">New game</div>
+      <button id="menuClose" class="icon-btn" type="button" aria-label="Close">✕</button>
+    </div>
+    <p id="menuNote" class="menu-note">This clears the current scores. Undo can bring them back.</p>
+    <div class="menu-list">
+      <button id="rematch" class="btn btn-primary" type="button">Rematch with the same players</button>
+      <button id="changePlayers" class="btn btn-ghost" type="button">Change players or rules</button>
+      <button id="changeDealer" class="btn btn-ghost" type="button">Change dealer</button>
+      <button id="endBtn" class="btn btn-ghost" type="button">End game now…</button>
+      <button id="menuCancel" class="btn btn-ghost" type="button">Keep playing</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="players.js"></script>
+<script>
+(function(){
+const KEY = "quickscore-score-pad.v1";
+const $ = id => document.getElementById(id);
+let state, undoStack;
+
+const PRESETS = [
+  {id: "rummy500", label: "Rummy 500", name: "Rummy 500", style: "round", wins: "high", goal: "score", goalN: 500, neg: true, dealer: true},
+  {id: "gin", label: "Gin Rummy", name: "Gin Rummy", style: "round", wins: "high", goal: "score", goalN: 100, neg: false, dealer: true},
+  {id: "hearts", label: "Hearts", name: "Hearts", style: "round", wins: "low", goal: "score", goalN: 100, neg: false, dealer: true},
+  {id: "golf", label: "Golf", name: "Golf", style: "round", wins: "low", goal: "rounds", goalN: 9, neg: true, dealer: true},
+  {id: "uno", label: "Uno", name: "Uno", style: "round", wins: "high", goal: "score", goalN: 500, neg: false, dealer: true},
+  {id: "scrabble", label: "Scrabble", name: "Scrabble", style: "turn", wins: "high", goal: "none", goalN: 0, neg: true, dealer: false},
+  {id: "custom", label: "Custom", name: "", style: "round", wins: "high", goal: "score", goalN: 100, neg: true, dealer: false}
+];
+function presetSettings(id){ const p = PRESETS.find(x => x.id === id) || PRESETS[PRESETS.length - 1]; return {preset: p.id, name: p.name, style: p.style, wins: p.wins, goal: p.goal, goalN: p.goalN, neg: p.neg, dealer: p.dealer}; }
+
+/* state: players in seating order; rounds[] = {pid: score}; current = this round so far;
+   turn = seat index whose turn it is (turn style); dealer = seat index of the dealer; settings from the start screen. */
+function fresh(players, settings){
+  const s = {phase: players && players.length ? "game" : "setup", players: players || [], rounds: [], current: {}, turn: 0, dealer: 0, done: false, settings: settings || presetSettings("rummy500")};
+  s.turn = roundStart(s);
+  return s;
+}
+function roundStart(s){ const n = s.players.length; return n && s.settings.dealer ? (s.dealer + 1) % n : 0; }
+function load(){ try { const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({state, undoStack: undoStack.slice(-60), over: state.phase === "game" && isOver()})); } catch(e){} }
+function pushUndo(){ undoStack.push(JSON.stringify(state)); if (undoStack.length > 60) undoStack.shift(); }
+function uid(){ return Math.random().toString(36).slice(2, 9); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function fmt(n){ return (n < 0 ? "−" : "") + Math.abs(n).toLocaleString("en-US"); }
+function ordinal(n){ const s = ["th","st","nd","rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+const S = () => state.settings;
+const low = () => S().wins === "low";
+const turnStyle = () => S().style === "turn";
+function gameName(){ return S().name || "Quick Score"; }
+
+function total(pid){
+  let t = 0;
+  for (const r of state.rounds) if (r[pid] != null) t += r[pid];
+  if (state.current[pid] != null) t += state.current[pid];
+  return t;
+}
+function enteredCount(){ return state.players.filter(p => state.current[p.id] != null).length; }
+function isOver(){ return !!state.done; }
+function result(){
+  if (!state.done) return null;
+  const ts = state.players.map(p => ({p, t: total(p.id)}));
+  const best = low() ? Math.min(...ts.map(x => x.t)) : Math.max(...ts.map(x => x.t));
+  const leaders = ts.filter(x => x.t === best).map(x => x.p);
+  return {leaders, best, tie: leaders.length > 1};
+}
+function better(a, b){ return low() ? a < b : a > b; }
+
+/* ---------- Setup ---------- */
+let draftNames = [];
+let draft = presetSettings("rummy500");
+function renderSetup(){
+  const box = $("names"); box.innerHTML = "";
+  draftNames.forEach((n, i) => {
+    const row = document.createElement("div"); row.className = "name-row";
+    row.innerHTML = `<span class="grip" aria-hidden="true" title="Drag to reorder"><span class="dots">⠿</span>${i+1}</span><input id="name-${i}" type="text" autocomplete="off" autocapitalize="words" enterkeyhint="next" maxlength="16" placeholder="Player ${i+1}" value="${esc(n)}"><button class="icon-btn mv" type="button" data-mv="-1" aria-label="Move player ${i+1} earlier" ${i === 0 ? "disabled" : ""}>↑</button><button class="icon-btn mv" type="button" data-mv="1" aria-label="Move player ${i+1} later" ${i === draftNames.length - 1 ? "disabled" : ""}>↓</button><button class="icon-btn" type="button" data-rm aria-label="Remove player ${i+1}">✕</button>`;
+    const input = row.querySelector("input");
+    if (window.PlayerBook) PlayerBook.attach(input, () => draftNames.filter((_, j) => j !== i), name => {
+      draftNames[i] = name; input.value = name;
+      if (i === draftNames.length - 1){ draftNames.push(""); renderSetup(); focusName(i + 1); }
+      else if (!draftNames[i + 1].trim()) focusName(i + 1);
+      else input.blur();
+    });
+    input.addEventListener("input", () => { draftNames[i] = input.value; });
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter"){ e.preventDefault();
+        if (i === draftNames.length - 1){ if (input.value.trim()) { draftNames.push(""); renderSetup(); focusName(i+1); } }
+        else focusName(i+1);
+      }
+    });
+    row.querySelector("[data-rm]").addEventListener("click", () => {
+      if (draftNames.length <= 2){ draftNames[i] = ""; } else draftNames.splice(i, 1);
+      renderSetup();
+    });
+    row.querySelectorAll("[data-mv]").forEach(b => b.addEventListener("click", () => {
+      const d = +b.dataset.mv, j = i + d;
+      if (j < 0 || j >= draftNames.length) return;
+      [draftNames[i], draftNames[j]] = [draftNames[j], draftNames[i]];
+      renderSetup();
+      const again = document.querySelector(`#names .name-row:nth-child(${j + 1}) [data-mv="${d}"]`);
+      (again && !again.disabled ? again : $("name-" + j)).focus();
+    }));
+    row.querySelector(".grip").addEventListener("pointerdown", e => startDrag(e, row, i));
+    box.appendChild(row);
+  });
+}
+
+/* Drag a player row by its grip to a new seat. Other rows slide aside to show where it will land. */
+let drag = null;
+function startDrag(e, row, from){
+  if (e.button > 0) return;
+  e.preventDefault();
+  const rows = [...$("names").children];
+  const tops = rows.map(r => r.getBoundingClientRect().top);
+  const step = rows.length > 1 ? tops[1] - tops[0] : row.offsetHeight;
+  drag = {row, rows, from, to: from, startY: e.clientY, step, id: e.pointerId};
+  row.querySelector(".grip").setPointerCapture(e.pointerId);
+  row.classList.add("dragging");
+  $("names").classList.add("sorting");
+  if (navigator.vibrate) try { navigator.vibrate(10); } catch(_){}
+}
+function moveDrag(e){
+  if (!drag || e.pointerId !== drag.id) return;
+  const {row, rows, from, step} = drag;
+  const max = (rows.length - 1 - from) * step, min = -from * step;
+  const dy = Math.max(min - step * .3, Math.min(max + step * .3, e.clientY - drag.startY));
+  row.style.transform = `translateY(${dy}px)`;
+  const to = Math.max(0, Math.min(rows.length - 1, from + Math.round(dy / step)));
+  if (to !== drag.to){
+    drag.to = to;
+    rows.forEach((r, k) => {
+      if (r === row) return;
+      const shift = from < to && k > from && k <= to ? -step : from > to && k < from && k >= to ? step : 0;
+      r.style.transform = shift ? `translateY(${shift}px)` : "";
+    });
+  }
+}
+function endDrag(e){
+  if (!drag || e.pointerId !== drag.id) return;
+  const {from, to} = drag; drag = null;
+  $("names").classList.remove("sorting");
+  if (from !== to){ const [n] = draftNames.splice(from, 1); draftNames.splice(to, 0, n); }
+  renderSetup();
+}
+$("names").addEventListener("pointermove", moveDrag);
+$("names").addEventListener("pointerup", endDrag);
+$("names").addEventListener("pointercancel", endDrag);
+function focusName(i){ const el = $("name-" + i); if (el) el.focus(); }
+$("addName").addEventListener("click", () => { draftNames.push(""); renderSetup(); focusName(draftNames.length - 1); });
+$("shuffle").addEventListener("click", () => {
+  const named = draftNames.filter(n => n.trim()), blanks = draftNames.length - named.length;
+  if (named.length < 2) return;
+  for (let i = named.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [named[i], named[j]] = [named[j], named[i]]; }
+  draftNames = named.concat(Array(blanks).fill(""));
+  renderSetup(); toast(`${named[0].trim()} goes first`);
+});
+
+function drawOpts(){
+  $("presets").innerHTML = PRESETS.map(p => `<button type="button" data-preset="${p.id}" aria-pressed="${draft.preset === p.id}">${esc(p.label)}</button>`).join("");
+  $("gameName").value = draft.name;
+  const seg = (id, v) => document.querySelectorAll(`#${id} [data-v]`).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+  seg("segStyle", draft.style); seg("segWins", draft.wins); seg("segGoal", draft.goal);
+  $("goalRow").hidden = draft.goal === "none";
+  $("goalN").value = draft.goalN || "";
+  $("goalHint").textContent = draft.goal === "score" ? (draft.wins === "low" ? "points: the game ends when anyone reaches it" : "points to win") : draft.goal === "rounds" ? "rounds" : "";
+  $("optNeg").checked = !!draft.neg; $("optDealer").checked = !!draft.dealer;
+}
+function edited(){ draft.preset = null; drawOpts(); }
+$("presets").addEventListener("click", e => { const b = e.target.closest("[data-preset]"); if (b){ draft = presetSettings(b.dataset.preset); drawOpts(); } });
+$("gameName").addEventListener("input", e => { draft.name = e.target.value; });
+for (const [id, key] of [["segStyle", "style"], ["segWins", "wins"], ["segGoal", "goal"]])
+  $(id).addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; draft[key] = b.dataset.v;
+    if (key === "goal" && b.dataset.v !== "none" && !draft.goalN) draft.goalN = b.dataset.v === "rounds" ? 10 : 100; edited(); });
+$("goalN").addEventListener("input", e => { draft.goalN = Math.max(0, Math.round(+e.target.value || 0)); draft.preset = null;
+  document.querySelectorAll("#presets [data-preset]").forEach(b => b.setAttribute("aria-pressed", "false")); });
+$("optNeg").addEventListener("change", e => { draft.neg = e.target.checked; edited(); });
+$("optDealer").addEventListener("change", e => { draft.dealer = e.target.checked; edited(); });
+$("start").addEventListener("click", () => {
+  const names = draftNames.map(n => n.trim()).filter(Boolean);
+  const lower = names.map(n => n.toLowerCase());
+  if (names.length < 2){ $("setupErr").textContent = "Add at least two players."; return; }
+  if (new Set(lower).size !== names.length){ $("setupErr").textContent = "Two players have the same name. Add an initial to tell them apart."; return; }
+  if (draft.goal !== "none" && !(draft.goalN > 0)){ $("setupErr").textContent = draft.goal === "score" ? "Enter the score goal." : "Enter how many rounds."; return; }
+  $("setupErr").textContent = "";
+  if (window.PlayerBook) PlayerBook.remember(names);
+  pushUndo();
+  const prev = state.players;
+  const settings = {...draft, name: draft.name.trim()};
+  state = fresh(names.map(n => { const old = prev.find(p => p.name === n); return {id: old ? old.id : uid(), name: n}; }), settings);
+  save(); render(); keepAwake();
+});
+
+/* ---------- Rounds, turns, ending ---------- */
+function finishRound(){
+  state.rounds.push(state.current); state.current = {};
+  const n = state.players.length;
+  if (S().dealer) state.dealer = (state.dealer + 1) % n;
+  state.turn = roundStart(state);
+  const g = S();
+  if (g.goal === "rounds" && state.rounds.length >= g.goalN) state.done = true;
+  if (g.goal === "score" && state.players.some(p => total(p.id) >= g.goalN)) state.done = true;
+}
+function nextTurn(){
+  const n = state.players.length;
+  for (let k = 1; k <= n; k++){ const i = (state.turn + k) % n; if (state.current[state.players[i].id] == null){ state.turn = i; return; } }
+}
+function setScore(pid, val, r){
+  pushUndo();
+  let finished = 0;
+  if (r === "c"){
+    if (val == null) delete state.current[pid]; else state.current[pid] = val;
+    if (turnStyle() && val != null && pid === state.players[state.turn].id){
+      if (state.players.every(p => state.current[p.id] != null)){ finishRound(); finished = state.rounds.length; }
+      else nextTurn();
+    }
+  } else state.rounds[r][pid] = val;
+  save(); render();
+  if (finished && !state.done) toast(`Round ${finished} done`);
+}
+function completeRound(){
+  if (!state.players.every(p => state.current[p.id] != null)) return;
+  pushUndo(); finishRound(); const n = state.rounds.length;
+  save(); render(); window.scrollTo({top: 0, behavior: "smooth"});
+  if (!state.done) toast(`Round ${n} done`);
+}
+$("complete").addEventListener("click", completeRound);
+
+/* ---------- Render ---------- */
+function render(){
+  $("setup").hidden = state.phase !== "setup";
+  $("game").hidden = state.phase !== "game";
+  if (state.phase === "setup"){
+    if (!draftNames.length) draftNames = state.players.length ? state.players.map(p => p.name) : ["", "", ""];
+    while (draftNames.length < 2) draftNames.push("");
+    if (state.settings) draft = {...state.settings};
+    renderSetup(); drawOpts(); return;
+  }
+  document.title = `${gameName()} · Quick Score`;
+  const over = isOver(), res = result(), g = S();
+  const n = state.players.length, done = enteredCount(), up = state.players[state.turn];
+  const rn = state.rounds.length + 1;
+  $("roundLabel").textContent = over ? "Final scores" : g.goal === "rounds" ? `Round ${rn} of ${g.goalN}` : `Round ${rn}`;
+  const lead = `<b>${esc(gameName())}</b> · `;
+  $("progress").innerHTML = over ? `${esc(gameName())} · ${state.rounds.length} round${state.rounds.length === 1 ? "" : "s"} played`
+    : turnStyle() ? `${lead}${esc(up.name)}'s turn`
+    : done === 0 ? `${lead}tap a player to enter their score`
+    : done === n ? `${lead}<b>all scores in</b>`
+    : `${lead}${done} of ${n} entered`;
+  $("undo").disabled = !undoStack.length;
+  const ready = !over && !turnStyle() && done === n;
+  const enterBtn = !over && turnStyle();
+  $("complete").hidden = !(ready || enterBtn);
+  if (ready) $("complete").textContent = `Complete round ${rn}`;
+  if (enterBtn) $("complete").textContent = `Enter ${up.name}'s score`;
+
+  const banner = $("banner");
+  if (over){
+    const names = res.leaders.map(p => esc(p.name));
+    const title = res.tie ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]} tie` : `${names[0]} wins`;
+    banner.hidden = false;
+    banner.innerHTML = `<div><h2>${title}</h2><p>${fmt(res.best)} points after ${state.rounds.length} round${state.rounds.length === 1 ? "" : "s"}</p></div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" data-act="rematch">Rematch</button><button class="btn btn-ghost" type="button" data-act="players">Change players or rules</button></div>`;
+  } else banner.hidden = true;
+
+  const totals = state.players.map(p => total(p.id));
+  const any = state.rounds.length > 0 || done > 0;
+  const best = low() ? Math.min(...totals) : Math.max(...totals);
+  let order = state.players.map((p, i) => ({p, t: totals[i], seat: i}));
+  if (over) order.sort((a, b) => low() ? a.t - b.t : b.t - a.t);
+  else if (!turnStyle()) order.sort((a, b) => (state.current[a.p.id] != null) - (state.current[b.p.id] != null));
+  const maxAbs = Math.max(1, ...totals.map(Math.abs));
+  $("tiles").innerHTML = order.map(({p, t, seat}) => {
+    const v = state.current[p.id], entered = v != null;
+    const isUp = !over && turnStyle() && seat === state.turn;
+    const isLead = any && t === best;
+    const rank = 1 + totals.filter(x => better(x, t)).length;
+    const gap = Math.abs(t - best);
+    const badge = isLead ? `<span class="t-lead">${over ? "Winner" : "Lead"}</span>`
+      : any ? `<span class="t-rankbox"><span class="t-rank${rank <= 3 ? " r" + rank : ""}">${ordinal(rank)}</span><span class="t-behind" aria-hidden="true">${low() ? "+" : "−"}${fmt(gap)}</span></span>` : "";
+    const pct = g.goal === "score" ? Math.max(0, Math.min(100, t / g.goalN * 100)) : Math.max(0, t / maxAbs * 100);
+    const status = over ? "<span></span>" : isUp ? `<span class="chip wait">Their turn</span>`
+      : entered ? `<span class="chip ${v < 0 ? "add" : "pts"}">${v < 0 ? fmt(v) : "+" + fmt(v)}</span>`
+      : turnStyle() ? "<span></span>" : `<span class="chip wait">Waiting</span>`;
+    const right = g.goal === "score" ? `<span>${t >= g.goalN ? fmt(g.goalN) + "+" : fmt(g.goalN - t) + (low() ? " to " + fmt(g.goalN) : " to go")}</span>` : "<span></span>";
+    const deal = S().dealer && !over && seat === state.dealer ? `<span class="deal" title="Deals this round" aria-label="Dealer">D</span>` : "";
+    const cls = isUp ? "up" : (!turnStyle() && !over ? (entered ? "done" : "waiting") : "");
+    return `<button type="button" class="tile ${cls} ${isLead ? "lead" : any && rank <= 3 ? "r" + rank : ""}" data-pid="${p.id}" ${over ? "disabled" : ""}
+      aria-label="${esc(p.name)}, ${t} points${isLead || !any ? "" : ", " + ordinal(rank) + " place"}${deal ? ", dealer" : ""}${isUp ? ", their turn" : ""}">
+      <span class="t-top"><span class="t-name-wrap"><span class="t-name">${esc(p.name)}</span>${deal}</span>${badge}</span>
+      <span class="t-total">${fmt(t)}</span>
+      <span class="t-bar"><i style="width:${pct}%"></i></span>
+      <span class="t-foot">${status}${right}</span>
+    </button>`;
+  }).join("");
+  renderTable();
+}
+
+function renderTable(){
+  const ps = state.players;
+  const cell = (r, p, v) => `<td><button type="button" data-r="${r}" data-p="${p.id}" ${turnStyle() && r === "c" && v == null ? "disabled" : ""} aria-label="Edit ${esc(p.name)}, ${r === "c" ? "current round" : "round " + (r + 1)}">${v == null ? "–" : fmt(v)}</button></td>`;
+  let h = `<thead><tr><th>Rd</th>${ps.map(p => `<th>${esc(p.name)}</th>`).join("")}</tr></thead><tbody>`;
+  state.rounds.forEach((r, i) => { h += `<tr><td>${i + 1}</td>${ps.map(p => cell(i, p, r[p.id])).join("")}</tr>`; });
+  if (enteredCount()) h += `<tr class="now"><td>${state.rounds.length + 1}</td>${ps.map(p => cell("c", p, state.current[p.id])).join("")}</tr>`;
+  if (!state.rounds.length && !enteredCount()) h += `<tr><td colspan="${ps.length + 1}" style="padding:12px 8px">No scores yet.</td></tr>`;
+  h += `</tbody><tfoot><tr><td>Total</td>${ps.map(p => `<td>${fmt(total(p.id))}</td>`).join("")}</tr></tfoot>`;
+  $("table").innerHTML = h;
+}
+
+$("tiles").addEventListener("click", e => {
+  const t = e.target.closest(".tile"); if (!t || t.disabled) return;
+  if (turnStyle()){
+    const up = state.players[state.turn];
+    if (t.dataset.pid === up.id) openPad(up.id, "c");
+    else toast(`It's ${up.name}'s turn. Fix past scores in Scores by round.`);
+  } else openPad(t.dataset.pid, "c");
+});
+$("complete").addEventListener("click", () => { if (turnStyle() && !isOver()) openPad(state.players[state.turn].id, "c"); });
+$("table").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (b && !b.disabled) openPad(b.dataset.p, b.dataset.r === "c" ? "c" : +b.dataset.r); });
+$("undo").addEventListener("click", () => {
+  if (!undoStack.length) return;
+  state = JSON.parse(undoStack.pop()); draftNames = [];
+  save(); render(); toast("Undone");
+});
+$("banner").addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  if (b.dataset.act === "rematch") rematch(); else changePlayers();
+});
+
+/* ---------- Keypad ---------- */
+let pad = null;
+function openPad(pid, r){
+  const p = state.players.find(x => x.id === pid); if (!p || isOver()) return;
+  const existing = r === "c" ? state.current[pid] : state.rounds[r][pid];
+  pad = {pid, r, buf: existing != null ? String(Math.abs(existing)) : "", neg: existing != null && existing < 0, replace: existing != null, existing};
+  $("padName").textContent = p.name;
+  $("padSub").textContent = r === "c" ? `Round ${state.rounds.length + 1}` : `Fixing round ${r + 1}`;
+  $("padAdd").textContent = existing != null ? "Save" : "Add";
+  $("padRemove").hidden = !(r === "c" && existing != null && !turnStyle());
+  $("padSign").hidden = !S().neg;
+  $("padActions").style.gridTemplateColumns = S().neg ? "" : "1fr";
+  $("pad").hidden = false; drawPad();
+  $("padAdd").focus({preventScroll: true});
+}
+function closePad(){ $("pad").hidden = true; pad = null; }
+function padValue(){ const n = pad.buf ? +pad.buf : 0; return pad.neg && n ? -n : n; }
+function drawPad(){
+  const num = $("padNum");
+  num.textContent = (pad.neg ? "−" : "") + (pad.buf ? (+pad.buf).toLocaleString("en-US") : "0"); num.classList.toggle("ph", !pad.buf);
+  const base = total(pad.pid) - (pad.existing || 0);
+  $("padPrev").innerHTML = `Total ${fmt(base)} →<br><b>${fmt(base + padValue())}</b>`;
+  $("padSign").setAttribute("aria-pressed", String(pad.neg));
+  $("padAdd").disabled = !pad.buf;
+}
+function key(k){
+  if (!pad) return;
+  if (k === "B"){ pad.buf = pad.replace ? "" : pad.buf.slice(0, -1); pad.replace = false; }
+  else if (k === "C"){ pad.buf = ""; pad.replace = false; }
+  else { if (pad.replace){ pad.buf = ""; pad.replace = false; } if (pad.buf.length >= 5) return; pad.buf = (pad.buf === "0" ? "" : pad.buf) + k; }
+  drawPad();
+}
+function toggleSign(){ if (!pad || !S().neg) return; pad.neg = !pad.neg; pad.replace = false; drawPad(); }
+function commit(val){ if (!pad) return; const {pid, r} = pad; closePad(); setScore(pid, val, r); }
+$("keys").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) key(b.dataset.k); });
+$("padAdd").addEventListener("click", () => { if (pad && pad.buf) commit(padValue()); });
+$("padSign").addEventListener("click", toggleSign);
+$("padRemove").addEventListener("click", () => commit(null));
+$("padClose").addEventListener("click", closePad);
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape"){
+    for (const id of ["lb", "menu", "whoSheet", "endAsk"]) if (!$(id).hidden){ $(id).hidden = true; return; }
+  }
+  if (!pad) return;
+  if (/^[0-9]$/.test(e.key)){ e.preventDefault(); key(e.key); }
+  else if (e.key === "Backspace"){ e.preventDefault(); key("B"); }
+  else if (e.key === "-"){ e.preventDefault(); toggleSign(); }
+  else if (e.key === "Enter"){ e.preventDefault(); if (pad.buf) commit(padValue()); }
+  else if (e.key === "Escape") closePad();
+});
+
+/* ---------- Leaders ---------- */
+function openLeaders(){
+  const rows = state.players.map(p => ({p, t: total(p.id)})).sort((a, b) => low() ? a.t - b.t : b.t - a.t);
+  const best = rows.length ? rows[0].t : 0;
+  const any = state.rounds.length > 0 || enteredCount() > 0;
+  $("lbList").innerHTML = rows.map(({p, t}) => {
+    const rank = 1 + rows.filter(x => better(x.t, t)).length;
+    const cls = rank === 1 ? "t-lead" : "t-rank" + (rank <= 3 ? " r" + rank : "");
+    const gap = t === best ? "" : (low() ? "+" : "−") + fmt(Math.abs(t - best));
+    return `<li class="lb-row"><span class="lb-rank"><span class="${cls}">${any ? ordinal(rank) : "–"}</span></span><span class="lb-name">${esc(p.name)}</span><span class="lb-gap">${any ? gap : ""}</span><span class="lb-total">${fmt(t)}</span></li>`;
+  }).join("");
+  $("lbSub").textContent = !any ? "No scores yet" : isOver() ? "Final standings" : `${gameName()} · round ${state.rounds.length + 1}` + (enteredCount() ? " · includes scores entered this round" : "");
+  $("lb").hidden = false; $("lbClose").focus({preventScroll: true});
+}
+$("lbBtn").addEventListener("click", openLeaders);
+$("lbClose").addEventListener("click", () => $("lb").hidden = true);
+
+/* ---------- Menu: rematch, change players or rules, dealer, end now ---------- */
+function rematch(){ pushUndo(); state = fresh(state.players, state.settings); $("menu").hidden = true; save(); render(); toast("New game. Same players and rules."); }
+function changePlayers(){ pushUndo(); draftNames = state.players.map(p => p.name); state.phase = "setup"; $("menu").hidden = true; save(); render(); }
+$("menuBtn").addEventListener("click", () => {
+  const started = state.rounds.length || enteredCount();
+  $("menuNote").hidden = !started || isOver();
+  $("changeDealer").hidden = !S().dealer || isOver();
+  $("endBtn").hidden = isOver();
+  $("menu").hidden = false;
+});
+$("rematch").addEventListener("click", rematch);
+$("changePlayers").addEventListener("click", changePlayers);
+$("changeDealer").addEventListener("click", () => {
+  $("menu").hidden = true;
+  $("whoList").innerHTML = state.players.map((p, i) => `<button class="btn btn-ghost" type="button" data-seat="${i}">${esc(p.name)}${i === state.dealer ? " (dealing now)" : ""}</button>`).join("");
+  $("whoSheet").hidden = false;
+});
+$("whoList").addEventListener("click", e => {
+  const b = e.target.closest("[data-seat]"); if (!b) return;
+  pushUndo(); state.dealer = +b.dataset.seat;
+  if (turnStyle() && !enteredCount()) state.turn = roundStart(state);
+  $("whoSheet").hidden = true; save(); render(); toast(`${state.players[state.dealer].name} deals`);
+});
+$("whoClose").addEventListener("click", () => $("whoSheet").hidden = true);
+$("endBtn").addEventListener("click", () => {
+  $("menu").hidden = true;
+  $("endNote").textContent = enteredCount()
+    ? `This ends ${gameName()} now. Scores already entered for round ${state.rounds.length + 1} are kept as a partial round, and the ${low() ? "lowest" : "highest"} total wins. Undo can reverse it.`
+    : `This ends ${gameName()} now, and the ${low() ? "lowest" : "highest"} total wins. Undo can reverse it.`;
+  $("endAsk").hidden = false; $("endCancel").focus();
+});
+$("endCancel").addEventListener("click", () => $("endAsk").hidden = true);
+$("endGo").addEventListener("click", () => {
+  pushUndo();
+  if (enteredCount()){ state.rounds.push(state.current); state.current = {}; }
+  state.done = true; $("endAsk").hidden = true; save(); render();
+});
+$("menuCancel").addEventListener("click", () => $("menu").hidden = true);
+$("menuClose").addEventListener("click", () => $("menu").hidden = true);
+for (const id of ["menu", "pad", "whoSheet", "endAsk", "lb"]) $(id).addEventListener("click", e => { if (e.target === $(id)){ $(id).hidden = true; if (id === "pad") pad = null; } });
+
+/* ---------- Toast, wake lock ---------- */
+let toastTimer;
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 2400); }
+let lock = null;
+async function keepAwake(){ try { if (navigator.wakeLock && !lock) { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => lock = null); } } catch(e){} }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && state.phase === "game") keepAwake(); });
+document.addEventListener("pointerdown", () => { if (state.phase === "game") keepAwake(); }, {once: true});
+
+/* ---------- Boot ---------- */
+function start(){
+  const saved = load();
+  state = saved && saved.state ? saved.state : fresh();
+  undoStack = saved && Array.isArray(saved.undoStack) ? saved.undoStack : [];
+  if (!state.current) state.current = {};
+  if (!state.settings) state.settings = presetSettings("rummy500");
+  render();
+}
+start();
+})();
+</script>
+</body>
+</html>

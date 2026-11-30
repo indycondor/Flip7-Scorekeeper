@@ -9,7 +9,7 @@ One spec per game: how it scores, how the score pad behaves, and any open questi
 | [Farkle](farkle-spec.md) | `farkle.html` | Live |
 | [BET.](bet-spec.md) | `bet.html` | Live, marked Draft (cards and die values to confirm) |
 | [Hues and Cues](hues-and-cues-spec.md) | — | Paused |
-| [Quick Score](quick-score-spec.md) | — | Spec ready, not built |
+| [Quick Score](quick-score-spec.md) | `quickscore.html` | Live |
 
 ## Shared by every game page
 
