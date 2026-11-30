@@ -46,23 +46,30 @@ From the publisher's photo: each sheet has **4 player columns**, each with rows 
 ## App design: live heist tracker
 
 ### Setup
-- Players, entered in **seating (clockwise) order**, with the ⠿ drag, arrows and Shuffle tools from Farkle, since roll order now matters.
-- **Card tier:** Simple, Challenging, Cutthroat, or **Mixed** *(Mixed pending open question 1)*.
-- **Round 1 without a card** toggle (default off).
+- Players, entered in **seating (clockwise) order**, with the ⠿ drag, arrows and Shuffle tools from Farkle, since roll order matters.
+- **Card tier:** Simple, Challenging, Cutthroat, or **Mixed** *(pending open question 4)*.
+- **Round 1 without a card** toggle (default off). *(House rule from the rules file.)*
 
-### One vault (round)
-1. **Pick the Vault Card** that was flipped at the table, from a list filtered by tier (or "No card" when the toggle is on in round 1). Its name and rule stay visible all round. Start-of-round effects apply right away (Head Start puts $300 in the pot).
-2. **Roll buttons:** $100, $200, $300, $500, Money Bag, Boot, Busted. Tap what came up; the pot updates and is shown large at the top, along with the roll count and **whose roll it is** (auto-advancing clockwise among IN players).
-3. **Roll #1 protection:** tapping Boot, Busted or Money Bag on roll #1 shows "Vault locked — roll again" and changes nothing.
-4. **I'm out!:** tap one or more IN players, then confirm. Each banks the current pot, with the card applied (Tax Collector fee, Early Bird bonus, Pickpocket choice). Disabled before roll #1, and before roll 3 under Locked Doors.
-5. **Boot:** the app marks **the current roller** as booted ($0) and moves on. A "wrong player?" option lets the scorer pick someone else, as the owner asked. Card effects apply: Safe Passage (ignore the first one), Wire Cutter (offer the token), Sabotage (pick a second player), High Stakes (treated as Busted).
-6. **Busted:** everyone still IN gets $0 and the round ends. Wire Cutter offers the token to the roller; Dead Man's Switch takes $300 from the roller's total.
-7. **End of vault:** when everyone is out, or on Busted. Winner Take All is applied, then, as in Skyjo, a **Complete vault** button appears so scores can be reviewed or fixed first.
+### One round (vault)
+1. **Pick the Vault Card** flipped at the table, from a list filtered by tier (or "No card"). Its name and text stay visible all round.
+2. **Roll buttons:** 10, 20, 50, 100, 2×, Boot, ✕. Tap what came up. The pot updates and is shown large at the top, with the roll count and **whose roll it is** (auto-advancing clockwise among players still in).
+3. **First-roll protection** *(if confirmed, open question 3)*: Boot, ✕ or 2× on roll #1 shows "Vault locked — roll again" and changes nothing.
+4. **Bail ("I'm out!"):** tap one or more players still in, then confirm. Each banks the current pot. Not available before roll #1.
+5. **Boot:** marks **the current roller** as out with $0 and moves on. A "wrong player?" option lets the scorer pick someone else, as the owner asked.
+6. **✕:** everyone still in gets $0 and the round ends.
+7. **End of round:** when everyone is out, or on ✕. Then, as in Skyjo, a **Complete round** button appears so scores can be reviewed or fixed first.
 8. **Undo** reverses any single action.
 
+### Vault Card effects in the app
+Each card needs its own handling. For the three confirmed cards:
+- **False Alarm:** the first ✕ of the round is ignored (shown as "False alarm!"), and play continues.
+- **Getaway Car:** when someone rolls 100, they get a getaway-car badge. On a later ✕, they bank the pot at that moment instead of $0. *(Open: do they stay in the round and keep rolling until then?)*
+- **Hostage:** each player rolls twice on their turn, so the roller indicator stays on them for two rolls, and they can't bail between their two rolls.
+
+The other 37 cards will be added as their text is confirmed.
+
 ### Scores
-- Like Skyjo: one row per vault 1–10 in the scores table, with totals, and tap a cell to fix it.
-- Dead Man's Switch is recorded as a −$300 adjustment in that round (the total can't go below $0).
+- Matches the Loot Ledger: rounds 1–10 and a total per player, with tap-to-fix in the scores table like Skyjo.
 
 ## Verification notes (Nov 30, 2026)
 - No published card list or independent review exists online; only the publisher's site and the Amazon listing (40 Vault Cards, d12, 100-sheet score pad, quick-start rulebook).
@@ -77,3 +84,4 @@ From the publisher's photo: each sheet has **4 player columns**, each with rows 
 5. **Tracking whose roll it is:** OK for the app to track the roller clockwise, with a "wrong player?" fix?
 6. **Ties after round 10:** shared win, or a tiebreaker?
 7. **Manual fallback:** a way to type what each player banked for a round, if it wasn't tracked live?
+8. **Getaway Car:** after rolling 100, does that thief keep rolling with everyone else (and can still be booted, or bail), with the car only protecting against the ✕?
