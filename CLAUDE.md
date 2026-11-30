@@ -17,7 +17,7 @@ Plain HTML, CSS and JavaScript with no build step or dependencies, served by Git
 - `sounds/` holds audio clips (e.g. the Skyjo scream played by the SKYJO! button on `skyjo.html`).
 - Each game saves `{state, undoStack, over}` to its own localStorage key (`flip7-score-pad.v1`, `skyjo-score-pad.v1`, `farkle-score-pad.v1`, `bet-score-pad.v1`). The picker reads `state` and `over` to show Resume or Game over. Never rename an existing key, or saved games are lost.
 - Colors are CSS variables on `:root` in `shared.css`. Any new color needs a light value plus dark values in both the `prefers-color-scheme: dark` block and the `[data-theme="dark"]` block.
-- It's a phone-first layout, so check changes at about 390px wide in both light and dark mode.
+- It's a phone-first layout, so check changes at about 390px wide in both light and dark mode. A `@media (min-width:900px)` block at the end of `shared.css` widens the layout for landscape tablets; phones and portrait tablets don't use it.
 
 ## Specs
 

@@ -216,3 +216,13 @@ tfoot td{font-family:var(--display);font-weight:800;font-size:1.05rem;padding:10
 .draft-note{margin:0;font-size:.82rem;color:var(--ink);background:var(--gold-soft);border-left:3px solid var(--gold);border-radius:8px;padding:8px 10px}
 .draft-note b{color:var(--gold)}
 .setup h1 .draft-pill,.picker h1 .draft-pill{color:var(--gold)}
+
+/* Tablets and wider (landscape iPad and up). Phones and portrait tablets don't match, so they keep the phone layout. */
+@media (min-width:900px){
+  .wrap{max-width:980px}
+  .tiles{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+  .games{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+  .hero{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px}
+  .hero img{width:auto;max-height:210px;padding:14px 4px 14px 22px}
+  .hero h1{text-align:left;font-size:2.2rem;padding:0 22px 0 0}
+}
