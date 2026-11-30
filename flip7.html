@@ -233,7 +233,7 @@ function render(){
       ? (v === 0 ? `<span class="chip bust">Bust</span>` : `<span class="chip add">+${v}</span>`)
       : `<span class="chip wait">Waiting</span>`;
     const togo = t >= TARGET ? "200+" : `${TARGET - t} left`;
-    return `<button type="button" class="tile ${over ? "" : entered ? "done" : "waiting"} ${lead ? "lead" : ""}" data-pid="${p.id}" ${over ? "disabled" : ""}
+    return `<button type="button" class="tile ${over ? "" : entered ? "done" : "waiting"} ${lead ? "lead" : max > 0 && rank <= 3 ? "r" + rank : ""}" data-pid="${p.id}" ${over ? "disabled" : ""}
       aria-label="${esc(p.name)}, ${t} points${lead || max <= 0 ? "" : ", " + ordinal(rank) + " place, " + (max - t) + " behind"}${entered ? ", entered " + v + " this round" : over ? "" : ", waiting"}">
       <span class="t-top"><span class="t-name">${esc(p.name)}</span>${badge}</span>
       <span class="t-total">${t}</span>

@@ -381,7 +381,7 @@ function render(){
     const right = !over && s > 0 ? `<span class="t-warn">${s} Farkle${s === 1 ? "" : "s"} in a row</span>`
       : !over && !onBoard(p.id) ? `<span>Needs ${OPENING} to start</span>`
       : `<span>${t >= TARGET ? "10,000+" : fmt(TARGET - t) + " to go"}</span>`;
-    return `<button type="button" class="tile ${isUp ? "up" : entered ? "done" : ""} ${lead ? "lead" : ""}" data-pid="${p.id}" ${over ? "disabled" : ""}
+    return `<button type="button" class="tile ${isUp ? "up" : entered ? "done" : ""} ${lead ? "lead" : max > 0 && rank <= 3 ? "r" + rank : ""}" data-pid="${p.id}" ${over ? "disabled" : ""}
       aria-label="${esc(p.name)}, ${t} points${lead || max <= 0 ? "" : ", " + ordinal(rank) + " place, " + (max - t) + " behind"}${isUp ? ", rolling now" : ""}">
       <span class="t-top"><span class="t-name">${esc(p.name)}</span>${badge}</span>
       <span class="t-total">${fmt(t)}</span>
