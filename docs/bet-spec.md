@@ -82,7 +82,12 @@ From the publisher's photo: each sheet has **4 player columns**, each with rows 
 ### Vault Card effects in the app
 Each card needs its own handling. For the three confirmed cards:
 - **False Alarm:** the first ✕ of the round is ignored (shown as "False alarm!"), and play continues.
-- **Getaway Car:** when someone rolls 100, they get a getaway-car badge. On a later ✕, they bank the pot at that moment instead of $0. *(Open: do they stay in the round and keep rolling until then?)*
+- **Getaway Car** (decided Nov 30, 2026):
+  - **Getting a seat:** **any** player who rolls $100 gets a seat (the $100 still goes into the pot). Several players can hold seats in the same round. A $100 on the first roll counts. Seats last until the round ends.
+  - **Playing on:** a seat holder stays in and plays normally, and can bail ("I'm out!") before any roll to bank the current pot.
+  - **Boot:** a seat holder who rolls a Boot is still out with $0, and loses the seat.
+  - **✕:** the round ends. Every seat holder still in **banks the full current pot** (not split; the ✕ adds nothing). Everyone else still in scores $0.
+  - **In the app:** a 🚗 **Getaway car** badge on the holder's tile from their $100 roll until the round ends (removed if booted). On ✕, holders bank automatically, and the round summary names them, e.g. "Bo escaped in the getaway car with $340."
 - **Hostage:** each player rolls twice on their turn, so the roller indicator stays on them for two rolls, and they can't bail between their two rolls.
 
 The other 37 cards will be added as their text is confirmed.
@@ -102,9 +107,9 @@ The other 37 cards will be added as their text is confirmed.
 - **Roll order:** players entered in rolling order and adjustable like Farkle; tracking the roller is just to show who rolled what and who gets booted.
 - **Ties after round 10:** shared win.
 - **Manual fallback:** yes, but tucked away behind a confirmation so it can't be used by accident.
+- **Getaway Car:** any player who rolls $100 gets a seat; holders play on normally (can bail, can be booted); on ✕ every holder still in banks the full pot. Details under "Vault Card effects in the app".
 
 ## Open questions
 0. **Die values:** is there a 10 face (it shows in the photos)? Is the top cash face $200 or $250?
 1. **Face counts:** how many of each face are on the die (10, 20, 50, 100, 2×, Boot, red X)? Twelve in total.
 2. **The other 37 cards:** names, tiers and exact text. Photos from the box are the only source found.
-3. **Getaway Car:** after rolling 100, does that thief keep rolling with everyone else (and can still be booted, or bail), with the car only protecting against the ✕? *(Owner is thinking it over.)*
