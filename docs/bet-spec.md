@@ -23,6 +23,20 @@ Confirmed from the publisher's product photos (yellow d12): faces **10, 20, 50, 
 
 Face counts per value: **unconfirmed.** (The rules file's $100/$200/$300/$500 values do not match the real die.)
 
+**Roll buttons for the app (owner's decision, Nov 30, 2026):**
+
+| Button | Type | Effect |
+|---|---|---|
+| $20 | Cash | Add $20 to the pot |
+| $50 | Cash | Add $50 |
+| $100 | Cash | Add $100 |
+| $200 | Cash | Add $200 *(may be $250; the highest cash face isn't shown clearly in the promo material)* |
+| Money Bag | Multiplier | Double the pot |
+| Boot | Hazard | Only the roller is out, with $0 for the round |
+| ✕ (Busted) | Hazard | Round ends; everyone still in scores $0 |
+
+Note: the product photos also show a **10** face on several dice, which isn't in this list, and no 200 face is visible.
+
 ### First roll protection
 - The first roll of a round must be a cash face. A **Boot, Busted or Money Bag on roll #1 is void**: nothing happens, no card effect is used up, and the player rolls again.
 - **Nobody can cash out before roll #1** lands, even if the pot already has money in it (Head Start).
@@ -53,7 +67,7 @@ From the publisher's photo: each sheet has **4 player columns**, each with rows 
 
 ### One round (vault)
 1. **Pick the Vault Card** flipped at the table, from a list filtered by tier (or "No card"). Its name and text stay visible all round.
-2. **Roll buttons:** 10, 20, 50, 100, 2×, Boot, ✕. Tap what came up. The pot updates and is shown large at the top, with the roll count and **whose roll it is** (auto-advancing clockwise among players still in).
+2. **Roll buttons** (owner's current list): **$20, $50, $100, $200, Money Bag (2×), Boot, ✕**. Tap what came up. The pot updates and is shown large at the top, with the roll count and **whose roll it is** (auto-advancing clockwise among players still in).
 3. **Protected first roll** *(only if turned on at setup)*: Boot, ✕ or 2× on roll #1 shows "Vault locked — roll again" and changes nothing.
 4. **Bail ("I'm out!"):** tap one or more players still in, then confirm. Each banks the current pot. Not available before roll #1.
 5. **Boot:** marks **the current roller** as out with $0 and moves on. A "wrong player?" option lets the scorer pick someone else, as the owner asked.
@@ -90,6 +104,7 @@ The other 37 cards will be added as their text is confirmed.
 - **Manual fallback:** yes, but tucked away behind a confirmation so it can't be used by accident.
 
 ## Open questions
+0. **Die values:** is there a 10 face (it shows in the photos)? Is the top cash face $200 or $250?
 1. **Face counts:** how many of each face are on the die (10, 20, 50, 100, 2×, Boot, red X)? Twelve in total.
 2. **The other 37 cards:** names, tiers and exact text. Photos from the box are the only source found.
 3. **Getaway Car:** after rolling 100, does that thief keep rolling with everyone else (and can still be booted, or bail), with the car only protecting against the ✕? *(Owner is thinking it over.)*
