@@ -1,0 +1,83 @@
+# Quick Score — spec
+
+**Status:** Spec ready, not built.
+**Page / storage (planned):** `quickscore.html`, localStorage `quickscore-score-pad.v1`.
+
+A score pad for any game, set up on the start screen. One tile on the picker covers both round-based games (Rummy, Hearts) and turn-based ones (Scrabble), using a **Play style** setting. Presets fill in the settings for common games.
+
+## Start screen
+
+### Players
+- Entered in **seating order**, with the ⠿ drag, ↑/↓ arrows and **Shuffle order** tools from Farkle. Past players are suggested as you type (`players.js`).
+
+### Settings
+1. **Preset:** Rummy 500, Gin Rummy, Hearts, Golf, Uno, Scrabble, or **Custom**. Picking one fills in every setting below; any of them can still be changed.
+2. **Game name** (optional), e.g. "Rummy 500". Shown on the picker tile ("Rummy 500 · Resume · Round 6") and the game screen. Defaults to the preset's name, or "Quick Score" for Custom.
+3. **Play style**
+   - **By round** (default): scores are entered after each round, in any order.
+   - **Turn by turn:** players go in seat order and the app moves to the next player automatically.
+4. **Who wins:** **Highest** or **Lowest** total.
+5. **Goal** (exactly one):
+   - **Score:** the game ends when a completed round leaves anyone at or past the number.
+   - **Rounds:** the game ends after that many rounds.
+   - **No limit:** play until you end it from the menu.
+6. **Negative scores:** allowed or not. When allowed, the keypad has a **± Negative** key.
+7. **Dealer marker:** on or off.
+
+### Presets
+
+| Preset | Who wins | Goal | Play style | Negatives | Dealer |
+|---|---|---|---|---|---|
+| **Rummy 500** | Highest | Score 500 | By round | Allowed | On |
+| **Gin Rummy** | Highest | Score 100 | By round | Not allowed | On |
+| **Hearts** | Lowest | Score 100 (ends when anyone reaches it) | By round | Not allowed | On |
+| **Golf** (card game) | Lowest | 9 rounds | By round | Allowed | On |
+| **Uno** | Highest | Score 500 | By round | Not allowed | On |
+| **Scrabble** | Highest | No limit | Turn by turn | Allowed | Off |
+| **Custom** | Highest | Score 100 | By round | Allowed | Off |
+
+## Playing
+
+### By round (like Flip 7 and Skyjo)
+- Tap a player's tile to enter their round score. Players still waiting stay at the top; scored players drop below.
+- When everyone has a score, **Complete round N** appears at the top. Scores can be fixed until it's tapped.
+
+### Turn by turn (like Farkle)
+- The player whose turn it is gets a highlighted tile and a pinned **Enter [name]'s score** button. After each entry, play moves to the next player in seat order. A round is one pass around the table.
+- With the dealer marker on, each round starts with the player after the dealer; otherwise with the first player in seating order.
+- Tapping another player's tile says whose turn it is. Past scores are fixed in the scores table.
+
+### Keypad
+- Digits (up to 5), Clear, ⌫, **± Negative** (if allowed), **Add** / **Save**.
+- In By round, editing the current round shows **Remove this round's entry**.
+
+### Dealer marker
+- A small **Deals** badge on one tile. Round 1: the first player in seating order. Each new round it moves to the next player.
+- **Change dealer** (from the New game menu) picks a different player if the table started elsewhere.
+
+### Ending
+- **Score goal:** checked when a round is completed. If anyone is at or past the goal, the game ends and the highest or lowest total wins, per the setting. In Turn by turn, the round in progress is finished first, so everyone has the same number of turns.
+- **Rounds goal:** the game ends when the last round is completed. The round label reads "Round N of X".
+- **No limit:** the game continues until **End game now** in the New game menu.
+- **End game now** is in the New game menu for every goal, behind a confirmation.
+- **Ties:** shared win.
+
+### Tiles and standings
+- Total, placement badge and gap from the leader (gold, silver, bronze, gray), bar colors by placement. For **Lowest wins**, the lowest total leads and gaps show as "+N".
+- Progress bar: toward the score goal if there is one; otherwise relative to the leader.
+- Right side of the tile: "N to go" (score goal), or nothing.
+
+### Shared with every game
+Leaders sheet, scores-by-round table with tap-to-fix, Undo, Rematch (same players and settings), **Change players or rules** (back to the start screen), the picker tile with Resume / Game over, tablet layout, light and dark mode.
+
+## Decisions (Nov 30, 2026)
+- **One Quick Score tile** with a Play style setting, instead of separate round-based and turn-based tiles. Presets set the style.
+- **Goal** is one of Score, Rounds, or No limit (No limit added for games like Scrabble).
+- **Presets:** Rummy 500, Gin Rummy, Hearts, Golf, Uno, Scrabble, Custom.
+- **Dealer marker** included, rotating each round.
+- **Ties** share the win.
+
+## Not in this version
+- **Saved custom setups** (e.g. remembering your own house rules under a name). Could be added later.
+- **Teams** (e.g. Spades, Canasta, partner Rummy).
+- **Per-game scoring helpers** (e.g. Uno card values, Hearts "shooting the moon").
