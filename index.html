@@ -23,17 +23,31 @@
     </div>
     <p class="lede">Pick the game you're playing. Each game keeps its own scores on this phone.</p>
     <div id="games" class="games"></div>
+    <button id="manage" class="btn btn-ghost btn-wide manage-btn" type="button">Manage players</button>
     <p class="foot">Unofficial score pads. Not affiliated with any game publisher.</p>
     <p class="version"><span id="version"></span><button id="refresh" class="refresh" type="button">↻ Refresh</button></p>
   </section>
 </div>
 
+<div id="roster" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="rosterTitle">
+    <div class="p-head">
+      <div><div class="p-name" id="rosterTitle">Players</div><div id="rosterSub" class="p-sub"></div></div>
+      <button id="rosterClose" class="icon-btn" type="button" aria-label="Close">✕</button>
+    </div>
+    <input id="rosterFilter" class="roster-filter" type="search" placeholder="Find a player" autocomplete="off" aria-label="Find a player">
+    <ul id="rosterList" class="roster"></ul>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="players.js"></script>
 <script>
 (function(){
 /* Bump on every push so phones can tell whether they have the latest copy. */
-const VERSION = {n: 21, date: "Nov 30, 2026"};
+const VERSION = {n: 22, date: "Nov 30, 2026"};
 /* Files fetched fresh by the Refresh button before reloading. */
-const FILES = ["index.html", "shared.css", "flip7.html", "skyjo.html", "farkle.html", "manifest.webmanifest"];
+const FILES = ["index.html", "shared.css", "players.js", "flip7.html", "skyjo.html", "farkle.html", "manifest.webmanifest"];
 
 /* To add a game: create its page, then add an entry here. `key` is the localStorage key the page saves under. */
 const GAMES = [
@@ -61,6 +75,37 @@ document.getElementById("refresh").addEventListener("click", async e => {
   try { await Promise.all(FILES.map(f => fetch(f, {cache: "reload"}).catch(() => {}))); } catch(err){}
   location.reload();
 });
+
+/* ---------- Manage players ---------- */
+const $ = id => document.getElementById(id);
+let toastTimer;
+function toast(html){ const t = $("toast"); t.innerHTML = html; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 4000); }
+function when(ts){ return ts ? new Date(ts).toLocaleDateString("en-US", {month: "short", day: "numeric"}) : ""; }
+function drawRoster(){
+  const all = PlayerBook.all(), q = $("rosterFilter").value.trim().toLowerCase();
+  const list = q ? all.filter(x => x.name.toLowerCase().includes(q)) : all;
+  $("rosterSub").textContent = `${all.length} saved name${all.length === 1 ? "" : "s"} · suggested when you type on setup`;
+  $("rosterFilter").hidden = all.length < 6;
+  $("rosterList").innerHTML = list.length ? list.map(x => `<li><span class="r-main"><span class="r-name">${esc(x.name)}</span><span class="r-meta">${x.count || 1} game${(x.count || 1) === 1 ? "" : "s"}${x.last ? " · last " + when(x.last) : ""}</span></span><button class="icon-btn" type="button" data-rm="${esc(x.name)}" aria-label="Remove ${esc(x.name)}">✕</button></li>`).join("")
+    : `<li class="roster-empty">${all.length ? "No names match." : "No players yet. Names are saved when you start a game."}</li>`;
+  $("manage").textContent = all.length ? `Manage players (${all.length})` : "Manage players";
+}
+let removed = null;
+$("rosterList").addEventListener("click", e => {
+  const b = e.target.closest("[data-rm]"); if (!b) return;
+  removed = PlayerBook.all().find(x => x.name === b.dataset.rm);
+  PlayerBook.remove(b.dataset.rm); drawRoster();
+  toast(`Removed ${esc(b.dataset.rm)} <button type="button" id="undoRm" class="toast-undo">Undo</button>`);
+});
+$("toast").addEventListener("click", e => {
+  if (e.target.id === "undoRm" && removed){ PlayerBook.restore(removed); removed = null; drawRoster(); $("toast").hidden = true; }
+});
+$("manage").addEventListener("click", () => { $("rosterFilter").value = ""; drawRoster(); $("roster").hidden = false; $("rosterClose").focus({preventScroll: true}); });
+$("rosterFilter").addEventListener("input", drawRoster);
+$("rosterClose").addEventListener("click", () => $("roster").hidden = true);
+$("roster").addEventListener("click", e => { if (e.target === $("roster")) $("roster").hidden = true; });
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("roster").hidden = true; });
+drawRoster();
 
 document.getElementById("games").innerHTML = GAMES.map(g => {
   const s = status(g.key);

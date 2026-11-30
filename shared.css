@@ -188,3 +188,23 @@ tfoot td{font-family:var(--display);font-weight:800;font-size:1.05rem;padding:10
 .lb-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb-gap{color:var(--muted);font-size:.82rem;font-weight:600;font-variant-numeric:tabular-nums}
 .lb-total{font-family:var(--display);font-weight:800;font-size:1.35rem;min-width:3ch;text-align:right;font-variant-numeric:tabular-nums}
+
+/* Player name suggestions (players.js) */
+.name-row{position:relative}
+.suggest{position:absolute;top:calc(100% + 4px);z-index:8;display:grid;gap:2px;padding:4px;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.suggest button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:8px;font-size:1rem;min-height:44px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.suggest button.on,.suggest button:hover{background:var(--accent-soft)}
+.suggest b{color:var(--accent);font-weight:700}
+
+/* Manage players sheet (picker) */
+.manage-btn{margin-top:4px}
+.roster{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:55vh;overflow-y:auto}
+.roster li{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:6px 6px 6px 14px}
+.roster .r-main{flex:1;min-width:0;display:grid}
+.roster .r-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.roster .r-meta{color:var(--muted);font-size:.8rem}
+.roster .icon-btn{color:var(--bust)}
+.roster-empty{color:var(--muted);margin:0;padding:8px 0}
+.roster-filter{font:inherit;font-size:1rem;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:100%}
+.roster-filter:focus{border-color:var(--accent);outline:none}
+.toast-undo{border:0;background:none;color:var(--accent-soft);font-weight:700;margin-left:10px;padding:2px 4px;text-decoration:underline}

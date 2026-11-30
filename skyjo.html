@@ -127,6 +127,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
+<script src="players.js"></script>
 <script>
 (function(){
 const TARGET = 100, KEY = "skyjo-score-pad.v1";
@@ -167,6 +168,12 @@ function renderSetup(){
     const row = document.createElement("div"); row.className = "name-row";
     row.innerHTML = `<span class="seat">${i+1}</span><input id="name-${i}" type="text" autocomplete="off" autocapitalize="words" enterkeyhint="next" maxlength="16" placeholder="Player ${i+1}" value="${esc(n)}"><button class="icon-btn" type="button" aria-label="Remove player ${i+1}">✕</button>`;
     const input = row.querySelector("input");
+    if (window.PlayerBook) PlayerBook.attach(input, () => draftNames.filter((_, j) => j !== i), name => {
+      draftNames[i] = name; input.value = name;
+      if (i === draftNames.length - 1){ draftNames.push(""); renderSetup(); focusName(i + 1); }
+      else if (!draftNames[i + 1].trim()) focusName(i + 1);
+      else input.blur();
+    });
     input.addEventListener("input", () => { draftNames[i] = input.value; });
     input.addEventListener("keydown", e => {
       if (e.key === "Enter"){ e.preventDefault();
@@ -189,6 +196,7 @@ $("start").addEventListener("click", () => {
   if (names.length < 2){ $("setupErr").textContent = "Add at least two players."; return; }
   if (new Set(lower).size !== names.length){ $("setupErr").textContent = "Two players have the same name. Add an initial to tell them apart."; return; }
   $("setupErr").textContent = "";
+  if (window.PlayerBook) PlayerBook.remember(names);
   pushUndo();
   const prev = state.players;
   state = fresh(names.map(n => { const old = prev.find(p => p.name === n); return {id: old ? old.id : uid(), name: n}; }));
