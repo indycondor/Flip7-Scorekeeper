@@ -23,6 +23,17 @@
 .keys .key{min-height:52px}
 .p-actions.three{grid-template-columns:1fr 1fr 1.4fr}
 td .s{color:var(--muted);font-weight:600}
+.name-row .icon-btn.mv{width:38px;font-size:1.05rem}
+.name-row{position:relative}
+.name-row .grip{width:36px;height:44px;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:3px;color:var(--muted);font-weight:600;font-size:.85rem;
+  cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:10px}
+.name-row .grip .dots{font-size:1.05rem;line-height:1;opacity:.7}
+.names.sorting .name-row{transition:transform .15s ease}
+.names.sorting .name-row.dragging{transition:none;z-index:2;cursor:grabbing;background:var(--bg);border-radius:14px}
+.name-row.dragging input{box-shadow:0 8px 22px rgba(0,0,0,.22);border-color:var(--accent)}
+.name-row.dragging .grip{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.names.sorting .name-row{transition:none}}
+.name-row .icon-btn:disabled{opacity:.3;cursor:default}
 .ask{display:grid;gap:8px;background:var(--surface);border-radius:14px;padding:14px}
 .ask b{font-family:var(--display);font-size:1.15rem}
 .ask span{color:var(--muted);font-size:.88rem}

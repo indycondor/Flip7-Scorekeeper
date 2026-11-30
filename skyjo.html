@@ -33,12 +33,11 @@
     <div>
       <a class="home-btn" href="index.html" aria-label="All games"><img src="images/home-button.png" alt="" width="44" height="44"></a>
       <h1>Skyjo <span>Score Pad</span></h1>
-      <p class="lede">Enter players in seating order. Drag ⠿ or use the arrows to rearrange, or shuffle to pick who goes first. At the end of each round, players call out their score and you type it in.</p>
+      <p class="lede">Each player adds up their own cards and calls out their round score. You tap their name and type it in.</p>
     </div>
     <div id="names" class="names"></div>
     <div class="row-actions">
       <button id="addName" class="btn btn-ghost" type="button">+ Add player</button>
-      <button id="shuffle" class="btn btn-ghost" type="button">Shuffle order</button>
     </div>
     <p id="setupErr" class="err" role="alert"></p>
     <button id="start" class="btn btn-primary btn-wide" type="button">Start game</button>
@@ -166,7 +165,7 @@ function renderSetup(){
   const box = $("names"); box.innerHTML = "";
   draftNames.forEach((n, i) => {
     const row = document.createElement("div"); row.className = "name-row";
-    row.innerHTML = `<span class="grip" aria-hidden="true" title="Drag to reorder"><span class="dots">⠿</span>${i+1}</span><input id="name-${i}" type="text" autocomplete="off" autocapitalize="words" enterkeyhint="next" maxlength="16" placeholder="Player ${i+1}" value="${esc(n)}"><button class="icon-btn mv" type="button" data-mv="-1" aria-label="Move player ${i+1} earlier" ${i === 0 ? "disabled" : ""}>↑</button><button class="icon-btn mv" type="button" data-mv="1" aria-label="Move player ${i+1} later" ${i === draftNames.length - 1 ? "disabled" : ""}>↓</button><button class="icon-btn" type="button" data-rm aria-label="Remove player ${i+1}">✕</button>`;
+    row.innerHTML = `<span class="seat">${i+1}</span><input id="name-${i}" type="text" autocomplete="off" autocapitalize="words" enterkeyhint="next" maxlength="16" placeholder="Player ${i+1}" value="${esc(n)}"><button class="icon-btn" type="button" aria-label="Remove player ${i+1}">✕</button>`;
     const input = row.querySelector("input");
     input.addEventListener("input", () => { draftNames[i] = input.value; });
     input.addEventListener("keydown", e => {
@@ -175,72 +174,15 @@ function renderSetup(){
         else focusName(i+1);
       }
     });
-    row.querySelector("[data-rm]").addEventListener("click", () => {
+    row.querySelector("button").addEventListener("click", () => {
       if (draftNames.length <= 2){ draftNames[i] = ""; } else draftNames.splice(i, 1);
       renderSetup();
     });
-    row.querySelectorAll("[data-mv]").forEach(b => b.addEventListener("click", () => {
-      const d = +b.dataset.mv, j = i + d;
-      if (j < 0 || j >= draftNames.length) return;
-      [draftNames[i], draftNames[j]] = [draftNames[j], draftNames[i]];
-      renderSetup();
-      const again = document.querySelector(`#names .name-row:nth-child(${j + 1}) [data-mv="${d}"]`);
-      (again && !again.disabled ? again : $("name-" + j)).focus();
-    }));
-    row.querySelector(".grip").addEventListener("pointerdown", e => startDrag(e, row, i));
     box.appendChild(row);
   });
 }
-
-/* Drag a player row by its grip to a new seat. Other rows slide aside to show where it will land. */
-let drag = null;
-function startDrag(e, row, from){
-  if (e.button > 0) return;
-  e.preventDefault();
-  const rows = [...$("names").children];
-  const tops = rows.map(r => r.getBoundingClientRect().top);
-  const step = rows.length > 1 ? tops[1] - tops[0] : row.offsetHeight;
-  drag = {row, rows, from, to: from, startY: e.clientY, step, id: e.pointerId};
-  row.querySelector(".grip").setPointerCapture(e.pointerId);
-  row.classList.add("dragging");
-  $("names").classList.add("sorting");
-  if (navigator.vibrate) try { navigator.vibrate(10); } catch(_){}
-}
-function moveDrag(e){
-  if (!drag || e.pointerId !== drag.id) return;
-  const {row, rows, from, step} = drag;
-  const max = (rows.length - 1 - from) * step, min = -from * step;
-  const dy = Math.max(min - step * .3, Math.min(max + step * .3, e.clientY - drag.startY));
-  row.style.transform = `translateY(${dy}px)`;
-  const to = Math.max(0, Math.min(rows.length - 1, from + Math.round(dy / step)));
-  if (to !== drag.to){
-    drag.to = to;
-    rows.forEach((r, k) => {
-      if (r === row) return;
-      const shift = from < to && k > from && k <= to ? -step : from > to && k < from && k >= to ? step : 0;
-      r.style.transform = shift ? `translateY(${shift}px)` : "";
-    });
-  }
-}
-function endDrag(e){
-  if (!drag || e.pointerId !== drag.id) return;
-  const {from, to} = drag; drag = null;
-  $("names").classList.remove("sorting");
-  if (from !== to){ const [n] = draftNames.splice(from, 1); draftNames.splice(to, 0, n); }
-  renderSetup();
-}
-$("names").addEventListener("pointermove", moveDrag);
-$("names").addEventListener("pointerup", endDrag);
-$("names").addEventListener("pointercancel", endDrag);
 function focusName(i){ const el = $("name-" + i); if (el) el.focus(); }
 $("addName").addEventListener("click", () => { draftNames.push(""); renderSetup(); focusName(draftNames.length - 1); });
-$("shuffle").addEventListener("click", () => {
-  const named = draftNames.filter(n => n.trim()), blanks = draftNames.length - named.length;
-  if (named.length < 2) return;
-  for (let i = named.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [named[i], named[j]] = [named[j], named[i]]; }
-  draftNames = named.concat(Array(blanks).fill(""));
-  renderSetup(); toast(`${named[0].trim()} goes first`);
-});
 $("start").addEventListener("click", () => {
   const names = draftNames.map(n => n.trim()).filter(Boolean);
   const lower = names.map(n => n.toLowerCase());
