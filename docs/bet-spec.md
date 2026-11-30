@@ -1,6 +1,6 @@
-# BET. — spec (draft)
+# BET. — spec
 
-**Status:** Draft, not built. Open questions at the end.
+**Status:** Live (`bet.html`, localStorage `bet-score-pad.v1`). Open questions at the end.
 **Game:** BET. by JCR Games (designers Jason Hiatt, Craig Williamson, Ryan Halverson). Push-your-luck bank heist party game for 3–20 players. Overview: https://www.bet-thegame.com/
 **Rules source:** the owner's rules file (not kept in the repo) plus the publisher's site and product photos. The app is a score pad used alongside the **physical die**: it records what was rolled rather than rolling.
 
@@ -95,7 +95,14 @@ Each card needs its own handling. For the three confirmed cards:
   - **In the app:** a 🚗 **Getaway car** badge on the holder's tile from their $100 roll until the round ends (removed if booted). On ✕, holders bank automatically, and the round summary names them, e.g. "Bo escaped in the getaway car with $340."
 - **Hostage:** each player rolls twice on their turn, so the roller indicator stays on them for two rolls, and they can't bail between their two rolls.
 
-The other 37 cards will be added as their text is confirmed.
+The other 37 cards will be added as their text is confirmed. Until then the card picker also offers **"Another card"**: the app applies no special rule, so the table handles it and fixes scores if needed.
+
+### Built details (Nov 30, 2026)
+- **Who starts each round** rotates: round 1 starts with the first player in rolling order, round 2 with the second, and so on. A **Change roller** link under the pot fixes it any time.
+- The Vault Card can be changed until the first roll of the round.
+- **Bailing:** tap player tiles to select them (green outline), then the bottom bar's **Bail N with $X** button. Cancel clears the selection.
+- **Boot:** a toast offers **Wrong player?**, which lists the players who were in and moves the Boot to the one picked.
+- After a round ends, tapping a tile or a table cell fixes that player's amount before **Complete round**. The last round's button reads "Complete round 10 and finish".
 
 ### Scores
 - Matches the Loot Ledger: rounds 1–10 and a total per player, with tap-to-fix in the scores table like Skyjo.

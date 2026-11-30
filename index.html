@@ -45,15 +45,16 @@
 <script>
 (function(){
 /* Bump on every push so phones can tell whether they have the latest copy. */
-const VERSION = {n: 36, date: "Nov 30, 2026"};
+const VERSION = {n: 37, date: "Nov 30, 2026"};
 /* Files fetched fresh by the Refresh button before reloading. */
-const FILES = ["index.html", "shared.css", "players.js", "flip7.html", "skyjo.html", "farkle.html", "manifest.webmanifest"];
+const FILES = ["index.html", "shared.css", "players.js", "flip7.html", "skyjo.html", "farkle.html", "bet.html", "manifest.webmanifest"];
 
 /* To add a game: create its page, then add an entry here. `key` is the localStorage key the page saves under. */
 const GAMES = [
   {name: "Flip 7", href: "flip7.html", key: "flip7-score-pad.v1", desc: "Highest score wins. First to 200 ends the game."},
   {name: "Skyjo",  href: "skyjo.html", key: "skyjo-score-pad.v1", desc: "Lowest score wins. The game ends when anyone reaches 100."},
-  {name: "Farkle", href: "farkle.html", key: "farkle-score-pad.v1", desc: "Highest score wins. Reach 10,000 and everyone else gets one last turn."}
+  {name: "Farkle", href: "farkle.html", key: "farkle-score-pad.v1", desc: "Highest score wins. Reach 10,000 and everyone else gets one last turn."},
+  {name: "BET.", href: "bet.html", key: "bet-score-pad.v1", desc: "Push-your-luck heist. Tap each roll; highest loot after 10 rounds wins."}
 ];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 

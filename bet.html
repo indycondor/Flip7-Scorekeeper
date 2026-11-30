@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BET. Score Pad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="shared.css">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Game Tracker">
+<style>
+/* BET.-only: live heist tracker (vault card, pot, roll buttons, bailing) */
+.name-row .icon-btn.mv{width:38px;font-size:1.05rem}
+.name-row{position:relative}
+.name-row .grip{width:36px;height:44px;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:3px;color:var(--muted);font-weight:600;font-size:.85rem;
+  cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:10px}
+.name-row .grip .dots{font-size:1.05rem;line-height:1;opacity:.7}
+.names.sorting .name-row{transition:transform .15s ease}
+.names.sorting .name-row.dragging{transition:none;z-index:2;cursor:grabbing;background:var(--bg);border-radius:14px}
+.name-row.dragging input{box-shadow:0 8px 22px rgba(0,0,0,.22);border-color:var(--accent)}
+.name-row.dragging .grip{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.names.sorting .name-row{transition:none}}
+.name-row .icon-btn:disabled{opacity:.3;cursor:default}
+.opts{display:grid;gap:14px;background:var(--surface);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.opts h2{font-size:1.1rem}
+.opt-label{font-weight:600;font-size:.92rem;margin-bottom:6px}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--surface-2);border-radius:12px}
+.seg3 button{border:0;background:transparent;border-radius:9px;padding:9px 4px;font-weight:600;font-size:.88rem;color:var(--muted);min-height:40px;display:flex;align-items:center;justify-content:center;gap:6px}
+.seg3 button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.tier-dot{width:10px;height:10px;border-radius:3px;flex:none}
+.tier-dot.Simple,.vcard.Simple::after{background:var(--tier-simple)}
+.tier-dot.Challenging,.vcard.Challenging::after{background:var(--tier-challenging)}
+.tier-dot.Cutthroat,.vcard.Cutthroat::after{background:var(--tier-cutthroat)}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer}
+.toggle span{display:grid;gap:2px}
+.toggle small{color:var(--muted);font-size:.82rem}
+.toggle input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+
+.vault{display:grid;gap:10px;margin-bottom:12px}
+.vcard{position:relative;overflow:hidden;background:var(--surface);border-radius:16px;padding:12px 44px 12px 14px;box-shadow:var(--shadow);display:grid;gap:4px}
+.vcard::after{content:"";position:absolute;top:0;right:0;width:34px;height:34px;clip-path:polygon(0 0,100% 0,100% 100%)}
+.vcard.none::after{display:none}
+.vc-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.vc-name{font-family:var(--display);font-weight:800;font-size:1.15rem}
+.vc-tier{color:var(--muted);font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.vc-text{color:var(--muted);font-size:.88rem;margin:0}
+.vc-change{position:absolute;right:10px;bottom:8px;border:0;background:none;color:var(--accent);font-weight:600;font-size:.82rem;padding:4px}
+.pick-card{display:grid;gap:8px;background:var(--surface);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+.pick-card h2{font-size:1.15rem}
+.pick-card p{margin:0;color:var(--muted);font-size:.88rem}
+.pick-card .btn{text-align:left;display:grid;gap:2px;font-weight:600}
+.pick-card .btn small{font-weight:400;color:var(--muted);font-size:.82rem}
+
+.potbox{background:var(--surface);border-radius:16px;padding:14px;box-shadow:var(--shadow);display:grid;gap:12px}
+.pot-row{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.pot-label{color:var(--muted);font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.pot{font-family:var(--display);font-weight:800;font-size:3rem;line-height:1;letter-spacing:-.03em}
+.roller{text-align:right;font-size:.88rem;color:var(--muted)}
+.roller b{display:block;color:var(--ink);font-size:1.05rem}
+.roller button{border:0;background:none;color:var(--accent);font-weight:600;font-size:.8rem;padding:2px 0}
+.faces{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.face{border:0;border-radius:14px;min-height:56px;font-family:var(--display);font-weight:800;font-size:1.25rem;background:var(--surface-2);color:var(--ink);display:grid;place-items:center;line-height:1.05}
+.face small{display:block;font-family:var(--body);font-size:.7rem;font-weight:600;opacity:.8}
+.face:active{transform:scale(.96)}
+.face.bag{background:var(--gold-soft);color:var(--gold)}
+.face.boot{background:var(--bust-soft);color:var(--bust)}
+.face.bust{background:var(--bust);color:#fff}
+:root[data-theme="dark"] .face.bust{color:#2A0D0A}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .face.bust{color:#2A0D0A}}
+.faces .face.wide{grid-column:span 1}
+.hint-line{margin:0;color:var(--muted);font-size:.85rem}
+
+.ended{background:var(--gold-soft);border-radius:16px;padding:14px;display:grid;gap:6px}
+.ended.busted{background:var(--bust-soft)}
+.ended h2{font-size:1.3rem}
+.ended p{margin:0;color:var(--muted);font-size:.9rem}
+
+.tile.pick{border-color:var(--ok);border-style:solid;box-shadow:0 0 0 3px var(--ok),var(--shadow)}
+.tile.out{opacity:.8}
+.tile.roll{border-color:var(--accent);border-style:solid}
+.chip.in{color:var(--accent);background:var(--accent-soft)}
+.chip.car{color:var(--gold);background:var(--gold-soft)}
+.t-total{font-size:2.1rem}
+
+.bailbar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--surface);box-shadow:0 -6px 20px rgba(0,0,0,.15);
+  padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;gap:8px}
+.bailbar .btn{min-height:50px}
+.bailbar .go{flex:1;background:var(--ok);color:#fff}
+:root[data-theme="dark"] .bailbar .go{color:#0B1A12}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bailbar .go{color:#0B1A12}}
+#game.bailing{padding-bottom:90px}
+.bailbar:not([hidden]) ~ .toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+
+.who{display:grid;gap:8px}
+.manual{display:grid;gap:8px;max-height:55vh;overflow-y:auto}
+.manual label{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:6px 6px 6px 14px}
+.manual label span{flex:1;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.manual input{width:120px;font:inherit;font-size:1.1rem;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);text-align:right}
+.danger-note{background:var(--bust-soft);color:var(--ink);border-radius:12px;padding:12px;margin:0;font-size:.9rem}
+.panel{max-height:100dvh;overflow-y:auto}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <section id="setup" class="setup" hidden>
+    <div>
+      <a class="home-btn" href="index.html" aria-label="All games"><img src="images/home-button.png" alt="" width="44" height="44"></a>
+      <h1>BET. <span>Score Pad</span></h1>
+      <p class="lede">Enter thieves in rolling order. Drag ⠿ or use the arrows to rearrange, or shuffle to pick who rolls first. Tap each roll as it happens and the app keeps the vault pot.</p>
+    </div>
+    <div id="names" class="names"></div>
+    <div class="row-actions">
+      <button id="addName" class="btn btn-ghost" type="button">+ Add player</button>
+      <button id="shuffle" class="btn btn-ghost" type="button">Shuffle order</button>
+    </div>
+    <div class="opts">
+      <h2>Game options</h2>
+      <div>
+        <div class="opt-label" id="tierLabel">Vault card tier</div>
+        <div class="seg3" role="group" aria-labelledby="tierLabel" id="tierSeg">
+          <button type="button" data-tier="Simple"><i class="tier-dot Simple"></i>Simple</button>
+          <button type="button" data-tier="Challenging"><i class="tier-dot Challenging"></i>Challenging</button>
+          <button type="button" data-tier="Cutthroat"><i class="tier-dot Cutthroat"></i>Cutthroat</button>
+        </div>
+      </div>
+      <label class="toggle"><span><b>Protected first roll</b><small>A Boot, ✕ or money bag on a round's first roll doesn't count. Roll again.</small></span><input id="optProtect" type="checkbox" checked></label>
+      <label class="toggle"><span><b>Round 1 without a card</b><small>House rule for teaching the game.</small></span><input id="optVanilla" type="checkbox"></label>
+    </div>
+    <p id="setupErr" class="err" role="alert"></p>
+    <button id="start" class="btn btn-primary btn-wide" type="button">Start game</button>
+    <div class="rules">
+      <span><b>10 rounds.</b> Every roll changes the shared vault pot. Highest total after round 10 wins; ties share the win.</span>
+      <span><b>Bail</b> ("I'm out!") between rolls to bank the pot. Not before the first roll.</span>
+      <span><b>Boot:</b> only the roller is out, with nothing. <b>✕:</b> the round ends and everyone still in gets nothing.</span>
+    </div>
+  </section>
+
+  <section id="game" hidden>
+    <div class="top">
+    <div class="bar">
+      <a class="home-btn" href="index.html" aria-label="All games"><img src="images/home-button.png" alt="" width="44" height="44"></a>
+      <div class="bar-main">
+        <div id="roundLabel" class="round">Round 1 of 10</div>
+        <div id="progress" class="progress"></div>
+      </div>
+      <div class="bar-actions">
+        <button id="undo" class="pill-btn" type="button">Undo</button>
+        <button id="lbBtn" class="pill-btn" type="button">Leaders</button>
+        <button id="menuBtn" class="pill-btn" type="button">New game</button>
+      </div>
+    </div>
+    <button id="complete" class="btn btn-primary btn-wide complete" type="button" hidden></button>
+    </div>
+    <div id="banner" class="banner" hidden></div>
+    <div id="vault" class="vault"></div>
+    <div id="tiles" class="tiles"></div>
+    <details id="history" class="history">
+      <summary>Scores by round</summary>
+      <div class="tablewrap"><table id="table"></table></div>
+      <p class="hint">Tap any score to fix it.</p>
+    </details>
+    <p class="foot">Unofficial score pad. Scores are saved on this phone.</p>
+  </section>
+</div>
+
+<div id="bailbar" class="bailbar" hidden>
+  <button id="bailCancel" class="btn btn-ghost" type="button">Cancel</button>
+  <button id="bailGo" class="btn go" type="button"></button>
+</div>
+
+<!-- Pick who got the boot -->
+<div id="whoSheet" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="whoTitle">
+    <div class="p-head">
+      <div><div class="p-name" id="whoTitle">Who rolled the Boot?</div><div class="p-sub" id="whoSub"></div></div>
+      <button id="whoClose" class="icon-btn" type="button" aria-label="Close">✕</button>
+    </div>
+    <div id="whoList" class="who"></div>
+  </div>
+</div>
+
+<!-- Fix a score -->
+<div id="pad" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="padName">
+    <div class="p-head">
+      <div><div id="padName" class="p-name"></div><div id="padSub" class="p-sub"></div></div>
+      <button id="padClose" class="icon-btn" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="display">
+      <div id="padNum" class="d-num ph">0</div>
+      <div id="padPrev" class="d-prev"></div>
+    </div>
+    <div class="keys" id="keys">
+      <button class="key" data-k="1" type="button">1</button><button class="key" data-k="2" type="button">2</button><button class="key" data-k="3" type="button">3</button>
+      <button class="key" data-k="4" type="button">4</button><button class="key" data-k="5" type="button">5</button><button class="key" data-k="6" type="button">6</button>
+      <button class="key" data-k="7" type="button">7</button><button class="key" data-k="8" type="button">8</button><button class="key" data-k="9" type="button">9</button>
+      <button class="key sm" data-k="C" type="button">Clear</button><button class="key" data-k="0" type="button">0</button><button class="key sm" data-k="B" type="button" aria-label="Delete digit">⌫</button>
+    </div>
+    <button id="padSave" class="btn btn-primary btn-wide" type="button">Save</button>
+  </div>
+</div>
+
+<!-- Manual round entry: confirmation, then amounts -->
+<div id="manualAsk" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="askTitle">
+    <div class="p-head"><div class="p-name" id="askTitle">Enter this round by hand?</div></div>
+    <p class="danger-note" id="askNote"></p>
+    <div class="menu-list">
+      <button id="askCancel" class="btn btn-primary" type="button">Cancel</button>
+      <button id="askGo" class="btn btn-ghost" type="button">Enter by hand</button>
+    </div>
+  </div>
+</div>
+<div id="manualSheet" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="manTitle">
+    <div class="p-head">
+      <div><div class="p-name" id="manTitle">Round by hand</div><div class="p-sub">What each player banked this round. Leave 0 for nothing.</div></div>
+      <button id="manClose" class="icon-btn" type="button" aria-label="Close">✕</button>
+    </div>
+    <div id="manList" class="manual"></div>
+    <button id="manSave" class="btn btn-primary btn-wide" type="button">Save round</button>
+  </div>
+</div>
+
+<div id="lb" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+    <div class="p-head">
+      <div><div class="p-name" id="lbTitle">Leaders</div><div id="lbSub" class="p-sub"></div></div>
+      <button id="lbClose" class="icon-btn" type="button" aria-label="Close">✕</button>
+    </div>
+    <ol id="lbList" class="lb"></ol>
+  </div>
+</div>
+
+<div id="menu" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="p-head">
+      <div class="p-name" id="menuTitle">New game</div>
+      <button id="menuClose" class="icon-btn" type="button" aria-label="Close">✕</button>
+    </div>
+    <p id="menuNote" class="menu-note">This clears the current scores. Undo can bring them back.</p>
+    <div class="menu-list">
+      <button id="rematch" class="btn btn-primary" type="button">Rematch with the same players</button>
+      <button id="changePlayers" class="btn btn-ghost" type="button">Change players</button>
+      <button id="manualBtn" class="btn btn-ghost" type="button">Enter this round by hand…</button>
+      <button id="menuCancel" class="btn btn-ghost" type="button">Keep playing</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="players.js"></script>
+<script>
+(function(){
+const ROUNDS = 10, KEY = "bet-score-pad.v1";
+const $ = id => document.getElementById(id);
+let state, undoStack;
+
+/* Faces on the die (each listed once; duplicates don't matter). */
+const FACES = [
+  {id: "20", label: "$20", cash: 20}, {id: "50", label: "$50", cash: 50},
+  {id: "100", label: "$100", cash: 100}, {id: "200", label: "$200", cash: 200},
+  {id: "bag", label: "2×", sub: "Money bag"}, {id: "boot", label: "Boot", sub: "Roller out"},
+  {id: "x", label: "✕", sub: "Busted"}
+];
+/* Vault Cards the app knows. "other" = a card the app doesn't apply (handle it at the table). */
+const CARDS = [
+  {id: "false-alarm", tier: "Simple", name: "False Alarm", text: "The first ✕ is deactivated, and the heist continues."},
+  {id: "getaway-car", tier: "Challenging", name: "Getaway Car", text: "When a thief rolls $100, add it to the vault pot. This thief secures a seat in the getaway car. If the ✕ is rolled later, they keep the vault pot."},
+  {id: "hostage", tier: "Cutthroat", name: "Hostage", text: "On their turn, each thief must roll twice. That thief cannot bail until after their second roll."}
+];
+const OTHER = {id: "other", name: "Another card", text: "The app doesn't know this card yet. Apply its rule at the table; fix scores if needed."};
+const NONE = {id: "none", name: "No card", text: "Round 1 plays without a Vault Card."};
+function cardById(id){ return id === "other" ? OTHER : id === "none" ? NONE : CARDS.find(c => c.id === id) || null; }
+
+/* state: players in rolling order; rounds[] = {pid: banked} per completed round; live = the round in progress.
+   live: {card, pot, rolls, roller (seat index), turnRolls, status {pid: in|bailed|booted|busted|car}, bank {pid}, car {pid:true}, alarmUsed, ended, reason, note} */
+function newLive(){
+  const r = state.rounds.length, n = state.players.length;
+  const status = {}; state.players.forEach(p => status[p.id] = "in");
+  const noCard = state.settings.vanilla && r === 0;
+  return {card: noCard ? "none" : null, pot: 0, rolls: 0, roller: n ? r % n : 0, turnRolls: 0, status, bank: {}, car: {}, alarmUsed: false, ended: false, reason: "", note: ""};
+}
+function fresh(players, settings){
+  const s = {phase: players && players.length ? "game" : "setup", players: players || [], rounds: [], cards: [], done: false,
+    settings: settings || {tier: "Simple", protect: true, vanilla: false}, live: null};
+  return s;
+}
+function load(){ try { const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({state, undoStack: undoStack.slice(-80), over: state.phase === "game" && isOver()})); } catch(e){} }
+function pushUndo(){ undoStack.push(JSON.stringify(state)); if (undoStack.length > 80) undoStack.shift(); }
+function uid(){ return Math.random().toString(36).slice(2, 9); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function money(n){ return "$" + Math.round(n).toLocaleString("en-US"); }
+function fmt(n){ return money(n); }
+function ordinal(n){ const s = ["th","st","nd","rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+function isOver(){ return !!state.done; }
+function live(){ return state.live; }
+function cardId(){ return live() && live().card; }
+
+function total(pid){
+  let t = 0;
+  for (const r of state.rounds) t += r[pid] || 0;
+  if (live() && live().bank[pid] != null) t += live().bank[pid];
+  return t;
+}
+function enteredCount(){ return live() ? Object.keys(live().bank).length : 0; }
+function inPlayers(){ const L = live(); return L ? state.players.filter(p => L.status[p.id] === "in") : []; }
+function result(){
+  if (!state.done) return null;
+  const ts = state.players.map(p => ({p, t: total(p.id)}));
+  const max = Math.max(...ts.map(x => x.t));
+  const leaders = ts.filter(x => x.t === max).map(x => x.p);
+  return {leaders, max, tie: leaders.length > 1};
+}
+
+/* ---------- Setup ---------- */
+let draftNames = [];
+function renderSetup(){
+  const box = $("names"); box.innerHTML = "";
+  draftNames.forEach((n, i) => {
+    const row = document.createElement("div"); row.className = "name-row";
+    row.innerHTML = `<span class="grip" aria-hidden="true" title="Drag to reorder"><span class="dots">⠿</span>${i+1}</span><input id="name-${i}" type="text" autocomplete="off" autocapitalize="words" enterkeyhint="next" maxlength="16" placeholder="Player ${i+1}" value="${esc(n)}"><button class="icon-btn mv" type="button" data-mv="-1" aria-label="Move player ${i+1} earlier" ${i === 0 ? "disabled" : ""}>↑</button><button class="icon-btn mv" type="button" data-mv="1" aria-label="Move player ${i+1} later" ${i === draftNames.length - 1 ? "disabled" : ""}>↓</button><button class="icon-btn" type="button" data-rm aria-label="Remove player ${i+1}">✕</button>`;
+    const input = row.querySelector("input");
+    if (window.PlayerBook) PlayerBook.attach(input, () => draftNames.filter((_, j) => j !== i), name => {
+      draftNames[i] = name; input.value = name;
+      if (i === draftNames.length - 1){ draftNames.push(""); renderSetup(); focusName(i + 1); }
+      else if (!draftNames[i + 1].trim()) focusName(i + 1);
+      else input.blur();
+    });
+    input.addEventListener("input", () => { draftNames[i] = input.value; });
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter"){ e.preventDefault();
+        if (i === draftNames.length - 1){ if (input.value.trim()) { draftNames.push(""); renderSetup(); focusName(i+1); } }
+        else focusName(i+1);
+      }
+    });
+    row.querySelector("[data-rm]").addEventListener("click", () => {
+      if (draftNames.length <= 2){ draftNames[i] = ""; } else draftNames.splice(i, 1);
+      renderSetup();
+    });
+    row.querySelectorAll("[data-mv]").forEach(b => b.addEventListener("click", () => {
+      const d = +b.dataset.mv, j = i + d;
+      if (j < 0 || j >= draftNames.length) return;
+      [draftNames[i], draftNames[j]] = [draftNames[j], draftNames[i]];
+      renderSetup();
+      const again = document.querySelector(`#names .name-row:nth-child(${j + 1}) [data-mv="${d}"]`);
+      (again && !again.disabled ? again : $("name-" + j)).focus();
+    }));
+    row.querySelector(".grip").addEventListener("pointerdown", e => startDrag(e, row, i));
+    box.appendChild(row);
+  });
+}
+
+/* Drag a player row by its grip to a new seat. Other rows slide aside to show where it will land. */
+let drag = null;
+function startDrag(e, row, from){
+  if (e.button > 0) return;
+  e.preventDefault();
+  const rows = [...$("names").children];
+  const tops = rows.map(r => r.getBoundingClientRect().top);
+  const step = rows.length > 1 ? tops[1] - tops[0] : row.offsetHeight;
+  drag = {row, rows, from, to: from, startY: e.clientY, step, id: e.pointerId};
+  row.querySelector(".grip").setPointerCapture(e.pointerId);
+  row.classList.add("dragging");
+  $("names").classList.add("sorting");
+  if (navigator.vibrate) try { navigator.vibrate(10); } catch(_){}
+}
+function moveDrag(e){
+  if (!drag || e.pointerId !== drag.id) return;
+  const {row, rows, from, step} = drag;
+  const max = (rows.length - 1 - from) * step, min = -from * step;
+  const dy = Math.max(min - step * .3, Math.min(max + step * .3, e.clientY - drag.startY));
+  row.style.transform = `translateY(${dy}px)`;
+  const to = Math.max(0, Math.min(rows.length - 1, from + Math.round(dy / step)));
+  if (to !== drag.to){
+    drag.to = to;
+    rows.forEach((r, k) => {
+      if (r === row) return;
+      const shift = from < to && k > from && k <= to ? -step : from > to && k < from && k >= to ? step : 0;
+      r.style.transform = shift ? `translateY(${shift}px)` : "";
+    });
+  }
+}
+function endDrag(e){
+  if (!drag || e.pointerId !== drag.id) return;
+  const {from, to} = drag; drag = null;
+  $("names").classList.remove("sorting");
+  if (from !== to){ const [n] = draftNames.splice(from, 1); draftNames.splice(to, 0, n); }
+  renderSetup();
+}
+$("names").addEventListener("pointermove", moveDrag);
+$("names").addEventListener("pointerup", endDrag);
+$("names").addEventListener("pointercancel", endDrag);
+function focusName(i){ const el = $("name-" + i); if (el) el.focus(); }
+$("addName").addEventListener("click", () => { draftNames.push(""); renderSetup(); focusName(draftNames.length - 1); });
+$("shuffle").addEventListener("click", () => {
+  const named = draftNames.filter(n => n.trim()), blanks = draftNames.length - named.length;
+  if (named.length < 2) return;
+  for (let i = named.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [named[i], named[j]] = [named[j], named[i]]; }
+  draftNames = named.concat(Array(blanks).fill(""));
+  renderSetup(); toast(`${named[0].trim()} goes first`);
+});
+
+function drawOpts(){
+  document.querySelectorAll("#tierSeg [data-tier]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tier === draftSettings.tier)));
+  $("optProtect").checked = !!draftSettings.protect;
+  $("optVanilla").checked = !!draftSettings.vanilla;
+}
+let draftSettings = {tier: "Simple", protect: true, vanilla: false};
+$("tierSeg").addEventListener("click", e => { const b = e.target.closest("[data-tier]"); if (b){ draftSettings.tier = b.dataset.tier; drawOpts(); } });
+$("optProtect").addEventListener("change", e => { draftSettings.protect = e.target.checked; });
+$("optVanilla").addEventListener("change", e => { draftSettings.vanilla = e.target.checked; });
+$("start").addEventListener("click", () => {
+  const names = draftNames.map(n => n.trim()).filter(Boolean);
+  const lower = names.map(n => n.toLowerCase());
+  if (names.length < 2){ $("setupErr").textContent = "Add at least two players."; return; }
+  if (new Set(lower).size !== names.length){ $("setupErr").textContent = "Two players have the same name. Add an initial to tell them apart."; return; }
+  $("setupErr").textContent = "";
+  if (window.PlayerBook) PlayerBook.remember(names);
+  pushUndo();
+  const prev = state.players;
+  state = fresh(names.map(n => { const old = prev.find(p => p.name === n); return {id: old ? old.id : uid(), name: n}; }), {...draftSettings});
+  state.live = newLive();
+  save(); render(); keepAwake();
+});
+
+/* ---------- Rolling ---------- */
+let picks = new Set();   // players selected to bail
+function advance(){
+  const L = live(), n = state.players.length;
+  if (!inPlayers().length) return;
+  for (let k = 1; k <= n; k++){
+    const i = (L.roller + k) % n;
+    if (L.status[state.players[i].id] === "in"){ L.roller = i; L.turnRolls = 0; return; }
+  }
+}
+function ensureRollerIn(){
+  const L = live(); const p = state.players[L.roller];
+  if (p && L.status[p.id] !== "in") advance();
+}
+function endRound(reason){
+  const L = live(); L.ended = true; L.reason = reason;
+  for (const p of state.players) if (L.bank[p.id] == null) L.bank[p.id] = 0;
+  picks.clear();
+}
+function roll(faceId, bootTarget){
+  const L = live(); if (!L || L.ended || !L.card) return;
+  const face = FACES.find(f => f.id === faceId), card = L.card;
+  const roller = state.players[L.roller];
+  // Protected first roll: hazards and the money bag don't count on roll 1
+  if (state.settings.protect && L.rolls === 0 && !face.cash){ toast("Vault locked. Roll again."); return; }
+  pushUndo();
+  let note = "";
+  L.rolls++; L.turnRolls++;
+  if (face.cash){
+    L.pot += face.cash;
+    if (card === "getaway-car" && face.cash === 100 && !L.car[roller.id]){ L.car[roller.id] = true; note = `${roller.name} secured a seat in the getaway car`; }
+  } else if (faceId === "bag"){
+    L.pot *= 2; note = `Money bag! Pot doubled to ${money(L.pot)}`;
+  } else if (faceId === "boot"){
+    const out = bootTarget || roller.id;
+    L.status[out] = "booted"; L.bank[out] = 0; delete L.car[out]; picks.delete(out);
+    note = `${state.players.find(p => p.id === out).name} got the boot`;
+    lastBoot = {snapIndex: undoStack.length - 1, roller: roller.id};
+  } else if (faceId === "x"){
+    if (card === "false-alarm" && !L.alarmUsed){ L.alarmUsed = true; note = "False alarm! The heist continues."; }
+    else {
+      const esc_ = [];
+      for (const p of inPlayers()){
+        if (L.car[p.id]){ L.status[p.id] = "car"; L.bank[p.id] = L.pot; esc_.push(p.name); }
+        else { L.status[p.id] = "busted"; L.bank[p.id] = 0; }
+      }
+      endRound("busted");
+      L.note = esc_.length ? `${esc_.join(" and ")} escaped in the getaway car with ${money(L.pot)}.` : "";
+      save(); render(); toast("Busted! The round is over."); return;
+    }
+  }
+  if (!inPlayers().length){ endRound("empty"); save(); render(); if (note) toast(note); return; }
+  const twice = card === "hostage";
+  const rollerStillIn = L.status[roller.id] === "in";
+  if (!rollerStillIn || !twice || L.turnRolls >= 2) advance();
+  save(); render();
+  if (faceId === "boot") toastAction(note, "Wrong player?", openWho);
+  else if (note) toast(note);
+}
+let lastBoot = null;
+/* "Wrong player?": restore the state before the boot and give it to someone else */
+function openWho(){
+  if (!lastBoot) return;
+  $("whoTitle").textContent = "Who rolled the Boot?";
+  const before = JSON.parse(undoStack[lastBoot.snapIndex] || "null"); if (!before) return;
+  const L = before.live, rollerName = (before.players.find(p => p.id === lastBoot.roller) || {}).name;
+  $("whoSub").textContent = `It was ${rollerName}'s roll. Pick who's actually out.`;
+  $("whoList").innerHTML = before.players.filter(p => L.status[p.id] === "in")
+    .map(p => `<button class="btn btn-ghost" type="button" data-pid="${p.id}">${esc(p.name)}${p.id === lastBoot.roller ? " (rolling)" : ""}</button>`).join("");
+  $("whoSheet").hidden = false;
+}
+$("whoList").addEventListener("click", e => {
+  const b = e.target.closest("[data-pid]"); if (!b || !lastBoot) return;
+  const pid = b.dataset.pid; $("whoSheet").hidden = true;
+  state = JSON.parse(undoStack[lastBoot.snapIndex]); undoStack.length = lastBoot.snapIndex;
+  lastBoot = null; picks.clear();
+  roll("boot", pid);
+});
+$("whoClose").addEventListener("click", () => $("whoSheet").hidden = true);
+
+/* ---------- Bailing ---------- */
+function canBail(pid){
+  const L = live(); if (!L || L.ended || !L.card || L.status[pid] !== "in") return false;
+  if (L.rolls === 0) return false;
+  if (L.card === "hostage" && state.players[L.roller].id === pid && L.turnRolls === 1) return false;
+  return true;
+}
+function bail(){
+  const L = live(); if (!picks.size) return;
+  pushUndo();
+  const names = [];
+  for (const pid of picks){ if (L.status[pid] === "in"){ L.status[pid] = "bailed"; L.bank[pid] = L.pot; names.push(state.players.find(p => p.id === pid).name); } }
+  picks.clear();
+  if (!inPlayers().length) endRound("empty"); else ensureRollerIn();
+  save(); render(); toast(`${names.join(", ")} bailed with ${money(L.pot)}`);
+}
+$("bailGo").addEventListener("click", bail);
+$("bailCancel").addEventListener("click", () => { picks.clear(); render(); });
+
+function completeRound(){
+  const L = live(); if (!L || !L.ended) return;
+  pushUndo();
+  const scores = {}; state.players.forEach(p => scores[p.id] = L.bank[p.id] || 0);
+  state.rounds.push(scores); state.cards.push(L.card);
+  if (state.rounds.length >= ROUNDS){ state.done = true; state.live = null; }
+  else state.live = newLive();
+  save(); render(); window.scrollTo({top: 0, behavior: "smooth"});
+  if (!state.done) toast(`Round ${state.rounds.length} done`);
+}
+$("complete").addEventListener("click", completeRound);
+
+/* ---------- Render ---------- */
+function render(){
+  $("setup").hidden = state.phase !== "setup";
+  $("game").hidden = state.phase !== "game";
+  if (state.phase === "setup"){
+    if (!draftNames.length) draftNames = state.players.length ? state.players.map(p => p.name) : ["", "", ""];
+    while (draftNames.length < 2) draftNames.push("");
+    draftSettings = {...(state.settings || draftSettings)};
+    renderSetup(); drawOpts(); return;
+  }
+  const over = isOver(), res = result(), L = live();
+  const card = L ? cardById(L.card) : null;
+  $("roundLabel").textContent = over ? "Final scores" : `Round ${state.rounds.length + 1} of ${ROUNDS}`;
+  $("progress").innerHTML = over ? `${state.rounds.length} rounds played · ${esc(state.settings.tier)} cards`
+    : !L.card ? "Flip a Vault Card"
+    : L.ended ? "<b>Round over.</b> Check the scores, then complete the round."
+    : `<b>${inPlayers().length}</b> still in · ${esc(card.name)}`;
+  $("undo").disabled = !undoStack.length;
+  $("complete").hidden = !(L && L.ended);
+  if (L && L.ended) $("complete").textContent = state.rounds.length + 1 >= ROUNDS ? "Complete round 10 and finish" : `Complete round ${state.rounds.length + 1}`;
+
+  const banner = $("banner");
+  if (over){
+    const names = res.leaders.map(p => esc(p.name));
+    const title = res.tie ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]} tie` : `${names[0]} wins`;
+    banner.hidden = false;
+    banner.innerHTML = `<div><h2>${title}</h2><p>${money(res.max)} after ${ROUNDS} rounds</p></div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" data-act="rematch">Rematch</button><button class="btn btn-ghost" type="button" data-act="players">Change players</button></div>`;
+  } else banner.hidden = true;
+
+  renderVault();
+  renderTiles();
+  renderTable();
+  const bailing = picks.size > 0;
+  $("bailbar").hidden = !bailing;
+  $("game").classList.toggle("bailing", bailing);
+  if (bailing) $("bailGo").textContent = `Bail ${picks.size} with ${money(L.pot)}`;
+}
+
+function renderVault(){
+  const box = $("vault"), L = live();
+  if (!L){ box.innerHTML = ""; return; }
+  if (!L.card){
+    const tier = state.settings.tier, list = CARDS.filter(c => c.tier === tier);
+    box.innerHTML = `<div class="pick-card"><h2>Flip the Vault Card</h2><p>${esc(tier)} tier. Pick the card that's face up for round ${state.rounds.length + 1}.</p>
+      ${list.map(c => `<button class="btn btn-ghost" type="button" data-card="${c.id}"><span>${esc(c.name)}</span><small>${esc(c.text)}</small></button>`).join("")}
+      <button class="btn btn-ghost" type="button" data-card="other"><span>${OTHER.name}</span><small>${OTHER.text}</small></button></div>`;
+    return;
+  }
+  const c = cardById(L.card), tier = c.tier || "";
+  const cardHtml = `<div class="vcard ${tier || "none"}"><div class="vc-top"><span class="vc-name">${esc(c.name)}</span>${tier ? `<span class="vc-tier">${esc(tier)}</span>` : ""}</div><p class="vc-text">${esc(c.text)}</p>
+    ${L.rolls === 0 && !L.ended && L.card !== "none" ? `<button class="vc-change" type="button" data-act="change-card">Change</button>` : ""}</div>`;
+  if (L.ended){
+    const bust = L.reason === "busted";
+    box.innerHTML = cardHtml + `<div class="ended ${bust ? "busted" : ""}"><h2>${bust ? "Busted!" : "Everyone's out"}</h2>
+      <p>${bust ? "The alarm went off. Everyone still inside gets nothing." : "Nobody is left in the vault."}${L.note ? " " + esc(L.note) : ""} Tap a player to fix their score.</p></div>`;
+    return;
+  }
+  const r = state.players[L.roller];
+  const hostageNote = L.card === "hostage" ? ` · roll ${Math.min(L.turnRolls + 1, 2)} of 2` : "";
+  const locked = L.rolls === 0;
+  box.innerHTML = cardHtml + `<div class="potbox">
+    <div class="pot-row"><div><div class="pot-label">Vault pot</div><div class="pot">${money(L.pot)}</div></div>
+    <div class="roller"><span>Roll ${L.rolls + 1}${hostageNote}</span><b>${esc(r.name)}</b><button type="button" data-act="change-roller">Change roller</button></div></div>
+    <div class="faces">${FACES.map(f => `<button class="face ${f.id === "bag" ? "bag" : f.id === "boot" ? "boot" : f.id === "x" ? "bust" : ""}" type="button" data-face="${f.id}" aria-label="${esc(f.sub || f.label)}">${esc(f.label)}${f.sub ? `<small>${esc(f.sub)}</small>` : ""}</button>`).join("")}</div>
+    <p class="hint-line">${locked ? (state.settings.protect ? "First roll: only cash counts. Nobody can bail yet." : "Nobody can bail until the first roll.") : "Tap players to bail them out with the pot."}${L.alarmUsed ? " False alarm used." : ""}</p>
+  </div>`;
+}
+$("vault").addEventListener("click", e => {
+  const L = live(); if (!L) return;
+  const c = e.target.closest("[data-card]");
+  if (c){ pushUndo(); L.card = c.dataset.card; save(); render(); return; }
+  const f = e.target.closest("[data-face]");
+  if (f){ roll(f.dataset.face); return; }
+  const a = e.target.closest("[data-act]");
+  if (a && a.dataset.act === "change-card"){ pushUndo(); L.card = null; save(); render(); }
+  if (a && a.dataset.act === "change-roller") openRollerPick();
+});
+function openRollerPick(){
+  const L = live();
+  $("whoTitle").textContent = "Who's rolling?";
+  $("whoSub").textContent = "Pick the player who has the die.";
+  $("whoList").innerHTML = inPlayers().map(p => `<button class="btn btn-ghost" type="button" data-roller="${p.id}">${esc(p.name)}</button>`).join("");
+  $("whoSheet").hidden = false;
+}
+$("whoList").addEventListener("click", e => {
+  const b = e.target.closest("[data-roller]"); if (!b) return;
+  pushUndo(); const L = live();
+  L.roller = state.players.findIndex(p => p.id === b.dataset.roller); L.turnRolls = 0;
+  $("whoSheet").hidden = true; $("whoTitle").textContent = "Who rolled the Boot?";
+  save(); render();
+});
+
+function renderTiles(){
+  const L = live(), over = isOver();
+  const totals = state.players.map(p => total(p.id));
+  const max = Math.max(...totals);
+  let order = state.players.map((p, i) => ({p, t: totals[i], seat: i}));
+  if (over) order.sort((a, b) => b.t - a.t);
+  $("tiles").innerHTML = order.map(({p, t, seat}) => {
+    const lead = max > 0 && t === max;
+    const rank = 1 + totals.filter(x => x > t).length;
+    const badge = lead ? `<span class="t-lead">${over ? "Winner" : "Lead"}</span>`
+      : max > 0 ? `<span class="t-rankbox"><span class="t-rank${rank <= 3 ? " r" + rank : ""}">${ordinal(rank)}</span><span class="t-behind" aria-hidden="true">−${money(max - t)}</span></span>` : "";
+    const pct = max > 0 ? Math.max(0, Math.min(100, t / max * 100)) : 0;
+    let status = "", right = "", cls = "";
+    if (L){
+      const st = L.status[p.id], banked = L.bank[p.id];
+      const rolling = !L.ended && L.card && seat === L.roller;
+      if (st === "in") status = `<span class="chip in">In</span>`;
+      else if (st === "bailed") status = `<span class="chip add">Bailed ${money(banked)}</span>`;
+      else if (st === "booted") status = `<span class="chip bust">Booted</span>`;
+      else if (st === "busted") status = `<span class="chip bust">Busted</span>`;
+      else if (st === "car") status = `<span class="chip car">🚗 ${money(banked)}</span>`;
+      if (L.car[p.id] && st === "in") right = `<span class="chip car">🚗 Car</span>`;
+      else if (rolling) right = `<span>Rolling</span>`;
+      else if (L.ended && banked != null) right = `<span>+${money(banked)}</span>`;
+      cls = picks.has(p.id) ? "pick" : rolling ? "roll" : st !== "in" ? "out" : "";
+    }
+    return `<button type="button" class="tile ${cls} ${lead ? "lead" : max > 0 && rank <= 3 ? "r" + rank : ""}" data-pid="${p.id}" ${over ? "disabled" : ""}
+      aria-label="${esc(p.name)}, ${money(t)}${lead || max <= 0 ? "" : ", " + ordinal(rank) + " place"}${picks.has(p.id) ? ", selected to bail" : ""}">
+      <span class="t-top"><span class="t-name">${esc(p.name)}</span>${badge}</span>
+      <span class="t-total">${money(t)}</span>
+      <span class="t-bar"><i style="width:${pct}%"></i></span>
+      <span class="t-foot">${status || "<span></span>"}${right}</span>
+    </button>`;
+  }).join("");
+}
+$("tiles").addEventListener("click", e => {
+  const t = e.target.closest(".tile"); if (!t || t.disabled) return;
+  const L = live(); if (!L) return;
+  const pid = t.dataset.pid;
+  if (L.ended){ openPad(pid, "live"); return; }
+  if (!L.card){ toast("Flip the Vault Card first."); return; }
+  if (L.status[pid] !== "in"){ toast("They're already out this round."); return; }
+  if (L.rolls === 0){ toast("Nobody can bail before the first roll."); return; }
+  if (!canBail(pid)){ toast("Hostage: they can't bail until after their second roll."); return; }
+  if (picks.has(pid)) picks.delete(pid); else picks.add(pid);
+  render();
+});
+
+function renderTable(){
+  const ps = state.players, L = live();
+  const cell = (r, p, v) => `<td><button type="button" data-r="${r}" data-p="${p.id}" aria-label="Edit ${esc(p.name)}, round ${r === "live" ? state.rounds.length + 1 : r + 1}">${v == null ? "–" : money(v)}</button></td>`;
+  let h = `<thead><tr><th>Rd</th>${ps.map(p => `<th>${esc(p.name)}</th>`).join("")}</tr></thead><tbody>`;
+  state.rounds.forEach((r, i) => { h += `<tr><td>${i + 1}</td>${ps.map(p => cell(i, p, r[p.id])).join("")}</tr>`; });
+  if (L && L.ended) h += `<tr class="now"><td>${state.rounds.length + 1}</td>${ps.map(p => cell("live", p, L.bank[p.id])).join("")}</tr>`;
+  if (!state.rounds.length && !(L && L.ended)) h += `<tr><td colspan="${ps.length + 1}" style="padding:12px 8px">No completed rounds yet.</td></tr>`;
+  h += `</tbody><tfoot><tr><td>Total</td>${ps.map(p => `<td>${money(total(p.id))}</td>`).join("")}</tr></tfoot>`;
+  $("table").innerHTML = h;
+}
+$("table").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (b) openPad(b.dataset.p, b.dataset.r === "live" ? "live" : +b.dataset.r); });
+$("undo").addEventListener("click", () => {
+  if (!undoStack.length) return;
+  state = JSON.parse(undoStack.pop()); draftNames = []; picks.clear(); lastBoot = null;
+  save(); render(); toast("Undone");
+});
+$("banner").addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  if (b.dataset.act === "rematch") rematch(); else changePlayers();
+});
+
+/* ---------- Fix a score ---------- */
+let pad = null;
+function openPad(pid, r){
+  const p = state.players.find(x => x.id === pid); if (!p) return;
+  if (r === "live" && !(live() && live().ended)) return;
+  const existing = r === "live" ? live().bank[pid] : state.rounds[r][pid];
+  pad = {pid, r, buf: existing ? String(existing) : "", existing: existing || 0};
+  $("padName").textContent = p.name;
+  $("padSub").textContent = `Round ${r === "live" ? state.rounds.length + 1 : r + 1}: amount banked`;
+  $("pad").hidden = false; drawPad();
+}
+function drawPad(){
+  const v = pad.buf ? +pad.buf : 0;
+  $("padNum").textContent = money(v); $("padNum").classList.toggle("ph", !pad.buf);
+  const base = total(pad.pid) - pad.existing;
+  $("padPrev").innerHTML = `Total ${money(base)} →<br><b>${money(base + v)}</b>`;
+}
+$("keys").addEventListener("click", e => {
+  const b = e.target.closest("[data-k]"); if (!b || !pad) return; const k = b.dataset.k;
+  if (k === "B") pad.buf = pad.buf.slice(0, -1); else if (k === "C") pad.buf = "";
+  else if (pad.buf.length < 6) pad.buf = (pad.buf === "0" ? "" : pad.buf) + k;
+  drawPad();
+});
+$("padSave").addEventListener("click", () => {
+  if (!pad) return; const v = pad.buf ? +pad.buf : 0; const {pid, r} = pad;
+  $("pad").hidden = true; pad = null; pushUndo();
+  if (r === "live") live().bank[pid] = v; else state.rounds[r][pid] = v;
+  save(); render();
+});
+$("padClose").addEventListener("click", () => { $("pad").hidden = true; pad = null; });
+
+/* ---------- Manual round entry (tucked away, confirmed first) ---------- */
+$("manualBtn").addEventListener("click", () => {
+  $("menu").hidden = true;
+  if (isOver()){ toast("The game is over."); return; }
+  $("askNote").textContent = `This replaces live tracking for round ${state.rounds.length + 1}. Any rolls tapped this round are discarded, and you'll type what each player banked instead. Undo can reverse it.`;
+  $("manualAsk").hidden = false; $("askCancel").focus();
+});
+$("askCancel").addEventListener("click", () => $("manualAsk").hidden = true);
+$("askGo").addEventListener("click", () => {
+  $("manualAsk").hidden = true;
+  $("manTitle").textContent = `Round ${state.rounds.length + 1} by hand`;
+  $("manList").innerHTML = state.players.map(p => `<label><span>${esc(p.name)}</span><input type="number" inputmode="numeric" min="0" step="10" value="0" data-pid="${p.id}" aria-label="${esc(p.name)} banked"></label>`).join("");
+  $("manualSheet").hidden = false;
+});
+$("manClose").addEventListener("click", () => $("manualSheet").hidden = true);
+$("manSave").addEventListener("click", () => {
+  pushUndo();
+  const scores = {};
+  document.querySelectorAll("#manList input").forEach(i => scores[i.dataset.pid] = Math.max(0, Math.round(+i.value || 0)));
+  state.rounds.push(scores); state.cards.push("manual");
+  if (state.rounds.length >= ROUNDS){ state.done = true; state.live = null; } else state.live = newLive();
+  picks.clear(); $("manualSheet").hidden = true;
+  save(); render(); toast(`Round ${state.rounds.length} saved by hand`);
+});
+
+/* ---------- Leaders ---------- */
+function openLeaders(){
+  const rows = state.players.map(p => ({p, t: total(p.id)})).sort((a, b) => b.t - a.t);
+  const best = rows.length ? rows[0].t : 0;
+  const any = state.rounds.length > 0 || enteredCount() > 0;
+  $("lbList").innerHTML = rows.map(({p, t}) => {
+    const rank = 1 + rows.filter(x => x.t > t).length;
+    const cls = rank === 1 ? "t-lead" : "t-rank" + (rank <= 3 ? " r" + rank : "");
+    return `<li class="lb-row"><span class="lb-rank"><span class="${cls}">${any ? ordinal(rank) : "–"}</span></span><span class="lb-name">${esc(p.name)}</span><span class="lb-gap">${any && t !== best ? "−" + money(best - t) : ""}</span><span class="lb-total">${money(t)}</span></li>`;
+  }).join("");
+  $("lbSub").textContent = !any ? "No scores yet" : isOver() ? "Final standings" : `Round ${state.rounds.length + 1} of ${ROUNDS}` + (enteredCount() ? " · includes this round's banked loot" : "");
+  $("lb").hidden = false; $("lbClose").focus({preventScroll: true});
+}
+$("lbBtn").addEventListener("click", openLeaders);
+$("lbClose").addEventListener("click", () => $("lb").hidden = true);
+$("lb").addEventListener("click", e => { if (e.target === $("lb")) $("lb").hidden = true; });
+
+/* ---------- Menu ---------- */
+function rematch(){ pushUndo(); state = fresh(state.players, state.settings); state.live = newLive(); picks.clear(); $("menu").hidden = true; save(); render(); toast("New game. Same players."); }
+function changePlayers(){ pushUndo(); draftNames = state.players.map(p => p.name); state.phase = "setup"; picks.clear(); $("menu").hidden = true; save(); render(); }
+$("menuBtn").addEventListener("click", () => {
+  $("menuNote").hidden = !(state.rounds.length || enteredCount()) || isOver();
+  $("manualBtn").hidden = isOver();
+  $("menu").hidden = false;
+});
+$("rematch").addEventListener("click", rematch);
+$("changePlayers").addEventListener("click", changePlayers);
+$("menuCancel").addEventListener("click", () => $("menu").hidden = true);
+$("menuClose").addEventListener("click", () => $("menu").hidden = true);
+for (const id of ["menu", "whoSheet", "pad", "manualAsk", "manualSheet"]) $(id).addEventListener("click", e => { if (e.target === $(id)) $(id).hidden = true; });
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  for (const id of ["lb", "menu", "whoSheet", "pad", "manualAsk", "manualSheet"]) if (!$(id).hidden){ $(id).hidden = true; return; }
+  if (picks.size){ picks.clear(); render(); }
+});
+
+/* ---------- Toast, wake lock ---------- */
+let toastTimer;
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 2600); }
+function toastAction(msg, label, fn){
+  const t = $("toast"); t.innerHTML = `${esc(msg)} <button type="button" class="toast-undo" id="toastAct">${esc(label)}</button>`; t.hidden = false;
+  $("toastAct").addEventListener("click", () => { t.hidden = true; fn(); });
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 5000);
+}
+let lock = null;
+async function keepAwake(){ try { if (navigator.wakeLock && !lock) { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => lock = null); } } catch(e){} }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && state.phase === "game") keepAwake(); });
+document.addEventListener("pointerdown", () => { if (state.phase === "game") keepAwake(); }, {once: true});
+
+/* ---------- Boot ---------- */
+function start(){
+  const saved = load();
+  state = saved && saved.state ? saved.state : fresh();
+  undoStack = saved && Array.isArray(saved.undoStack) ? saved.undoStack : [];
+  if (state.phase === "game" && !state.done && !state.live) state.live = newLive();
+  render();
+}
+start();
+})();
+</script>
+</body>
+</html>

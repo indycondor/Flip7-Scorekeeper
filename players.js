@@ -3,7 +3,7 @@
    Stored in localStorage under ROSTER_KEY as [{name, last, count}]. */
 (function(){
 const ROSTER_KEY = "game-tracker-players.v1";
-const GAME_KEYS = ["flip7-score-pad.v1", "skyjo-score-pad.v1", "farkle-score-pad.v1"];
+const GAME_KEYS = ["flip7-score-pad.v1", "skyjo-score-pad.v1", "farkle-score-pad.v1", "bet-score-pad.v1"];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const norm = s => String(s).trim().toLowerCase();
 
