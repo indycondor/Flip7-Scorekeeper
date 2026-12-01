@@ -55,6 +55,7 @@
 .quick{display:grid;gap:8px}
 .quick .key{font-size:1.15rem;min-height:48px;background:var(--accent-soft);color:var(--accent)}
 .d-sum{color:var(--muted);font-size:.85rem;margin-top:2px;max-width:24ch;overflow-wrap:anywhere}
+.btn-zero{min-height:44px;padding:10px;background:var(--surface-2);color:var(--ink);font-weight:600}
 #padActions .btn{padding:12px 6px;font-size:.92rem;white-space:nowrap}
 #padPlus:disabled{opacity:.45}
 .opt-help{display:block;color:var(--muted);font-size:.8rem;margin-top:4px}
@@ -157,6 +158,7 @@
       <button class="key" data-k="7" type="button">7</button><button class="key" data-k="8" type="button">8</button><button class="key" data-k="9" type="button">9</button>
       <button class="key sm" data-k="C" type="button">Clear</button><button class="key" data-k="0" type="button">0</button><button class="key sm" data-k="B" type="button" aria-label="Delete digit">⌫</button>
     </div>
+    <button id="padZero" class="btn btn-zero" type="button">No points (0)</button>
     <div class="p-actions" id="padActions">
       <button id="padSign" class="btn btn-sign" type="button" aria-pressed="false">± Negative</button>
       <button id="padPlus" class="btn btn-ghost" type="button" aria-label="Add another number">+ Add another</button>
@@ -619,6 +621,7 @@ function commit(val){ if (!pad) return; const {pid, r} = pad; closePad(); setSco
 $("keys").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) key(b.dataset.k); });
 $("padAdd").addEventListener("click", () => { if (pad && hasValue()) commit(padValue()); });
 $("padPlus").addEventListener("click", plus);
+$("padZero").addEventListener("click", () => commit(0));
 $("quick").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) quickAdd(+b.dataset.q); });
 $("padSign").addEventListener("click", toggleSign);
 $("padRemove").addEventListener("click", () => commit(null));
