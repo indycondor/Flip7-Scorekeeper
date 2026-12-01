@@ -11,6 +11,12 @@ One spec per game: how it scores, how the score pad behaves, and any open questi
 | [Hues and Cues](hues-and-cues-spec.md) | — | Paused |
 | [Quick Score](quick-score-spec.md) | `quickscore.html` | Live |
 
+## Home screen (`index.html`)
+- Logo card ("Avilez Game Tracker"), then one tile per game in order: Flip 7, Skyjo, Farkle, BET. (with a **Draft** label), Quick Score. Each tile has the game's icon (`icons.js`), a one-line description, and its status: "Start a new game", "Ready · N players", "Resume · Round N" or "Game over · Start a rematch" (Quick Score prefixes the game name).
+- **Manage players:** lists every saved player name with games played and last played date; search when there are 6+; remove with Undo.
+- Footer: "Version N · Updated DATE" and a **↻ Refresh** button that re-downloads the site past the phone's cache.
+- Saving the site to a phone's home screen uses the logo icon, named "Game Tracker".
+
 ## Shared by every game page
 
 These apply to every live game. Specs below only note where a game differs.
@@ -20,9 +26,9 @@ These apply to every live game. Specs below only note where a game differs.
 - **Tiles:** one per player with total, placement badge (gold Lead, silver 2nd, bronze 3rd, gray outline 4th+) and points from the leader. Progress bar color matches placement (gold, silver, bronze; blue for 4th+). Ties share a place.
 - **Leaders sheet:** every player ranked with place, total and gap from the leader, including scores entered this round.
 - **Scores by round:** table of every round, tap any cell to fix it; total row.
-- **Undo:** every score change, round completion and new game can be undone (last 60 steps).
-- **New game menu:** Rematch with the same players, Change players, or Keep playing.
-- **End of game:** winner banner with Rematch / Change players; tiles sorted by final standing.
+- **Undo:** every score change, round completion and new game can be undone (last 60 steps; 80 in BET.).
+- **New game menu:** Rematch with the same players, **Change players** (Flip 7, Skyjo, Farkle) or **Change players or rules** (BET., Quick Score), or Keep playing. BET. adds "Enter this round by hand…"; Quick Score adds Change dealer and End game now.
+- **End of game:** winner banner with Rematch and Change players (or players or rules); tiles sorted by final standing.
 - **Saved on this phone:** each game in its own localStorage key; the picker shows Start / Ready / Resume · Round N / Game over.
 - **Screen stays awake** during a game where the browser supports it.
 - **Light and dark mode,** phone-first at about 390px wide.

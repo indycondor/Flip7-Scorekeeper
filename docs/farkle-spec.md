@@ -22,7 +22,7 @@
 ## Keypad
 - Quick add: **+50, +100, +500, +1000** (each tap adds).
 - Digits 0–9 (up to 5 digits), Clear, ⌫.
-- **Farkle** button; **Scratch** button (only for players not on the board yet); **Add** / **Save**.
+- **Farkle** button; **Scratch** button (for players not on the board yet, and whenever a past score is being fixed); **Add** (or **Save** when fixing a past score; **Add anyway** under the opening minimum).
 - **Fart sound** on the Farkle button: synthesized with Web Audio, slightly different every time, longer for the −1,000 penalty.
 
 ## Tiles

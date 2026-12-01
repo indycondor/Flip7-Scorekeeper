@@ -37,8 +37,8 @@ Face counts per value: **unconfirmed.** (The rules file's $100/$200/$300/$500 va
 
 Note: the product photos also show a **10** face on several dice, which isn't in this list, and no 200 face is visible.
 
-### First roll protection
-- The first roll of a round must be a cash face. A **Boot, Busted or Money Bag on roll #1 is void**: nothing happens, no card effect is used up, and the player rolls again.
+### First roll protection (setup option, on by default)
+- When on, the first roll of a round must be a cash face. A **Boot, Busted or Money Bag on roll #1 is void**: nothing happens, no card effect is used up, and the player rolls again.
 - **Nobody can cash out before roll #1** lands, even if the pot already has money in it (Head Start).
 
 ### Vault Cards
@@ -66,19 +66,19 @@ From the publisher's photo: each sheet has **4 player columns**, each with rows 
 - **Round 1 without a card** option (default on). *(House rule from the rules file.)*
 
 ### One round (vault)
-1. **Pick the Vault Card** flipped at the table, from a list filtered by tier (or "No card"). Its name and text stay visible all round.
+1. **Pick the Vault Card** flipped at the table, from the known cards in the chosen tier plus **"Another card"**. When "Round 1 without a card" is on, round 1 skips the picker and shows "No card". The card's name and text stay visible all round.
 2. **Rolling:** the screen shows the pot (large), the roll count, and **who is on the roll**. Below it, one button per **unique** face: **$20, $50, $100, $200, Money Bag (2×), Boot, ✕**. The die has 12 faces with duplicates, but the app doesn't care how many of each there are. Tap what came up and the app:
    - **Cash:** adds it to the pot.
    - **Money Bag:** doubles the pot.
    - **Boot:** marks the roller out with $0 (with a "wrong player?" fix).
    - **✕:** ends the round.
    - Then **moves the roll to the next player still in**, in rolling order. (Exception: under Hostage the same player rolls twice.)
-3. **Protected first roll** *(only if turned on at setup)*: Boot, ✕ or 2× on roll #1 shows "Vault locked — roll again" and changes nothing.
+3. **Protected first roll** *(only if turned on at setup)*: Boot, ✕ or 2× on roll #1 shows "Vault locked. Roll again." and changes nothing.
 4. **Bail ("I'm out!"):** tap one or more players still in, then confirm. Each banks the current pot. Not available before roll #1.
 5. **Boot:** marks **the current roller** as out with $0 and moves on. A "wrong player?" option lets the scorer pick someone else, as the owner asked.
 6. **✕:** everyone still in gets $0 and the round ends.
 7. **End of round:** when everyone is out, or on ✕. Then, as in Skyjo, a **Complete round** button appears so scores can be reviewed or fixed first.
-8. **Undo** reverses any single action.
+8. **Undo** reverses any single action (BET. keeps the last 80 steps).
 9. **Enter scores by hand** (manual fallback), for a round that wasn't tracked live. Built so it can't happen by accident:
    - Not on the main screen: it sits in the **New game** menu as "Enter this round by hand…".
    - Opens a confirmation explaining that it **replaces live tracking for round N** and discards any rolls already tapped this round, with a clearly labeled **Enter by hand** button and **Cancel** as the default.
@@ -92,7 +92,7 @@ Each card needs its own handling. For the three confirmed cards:
   - **Playing on:** a seat holder stays in and plays normally, and can bail ("I'm out!") before any roll to bank the current pot.
   - **Boot:** a seat holder who rolls a Boot is still out with $0, and loses the seat.
   - **✕:** the round ends. Every seat holder still in **banks the full current pot** (not split; the ✕ adds nothing). Everyone else still in scores $0.
-  - **In the app:** a 🚗 **Getaway car** badge on the holder's tile from their $100 roll until the round ends (removed if booted). On ✕, holders bank automatically, and the round summary names them, e.g. "Bo escaped in the getaway car with $340."
+  - **In the app:** a 🚗 **Car** badge on the holder's tile from their $100 roll until the round ends (removed if booted). On ✕, holders bank automatically, and the round summary names them, e.g. "Bo escaped in the getaway car with $340."
 - **Hostage:** each player rolls twice on their turn, so the roller indicator stays on them for two rolls, and they can't bail between their two rolls.
 
 The other 37 cards will be added as their text is confirmed. Until then the card picker also offers **"Another card"**: the app applies no special rule, so the table handles it and fixes scores if needed.
@@ -103,7 +103,7 @@ The other 37 cards will be added as their text is confirmed. Until then the card
 - **Bailing:** tap player tiles to select them (green outline), then the bottom bar's **Bail N with $X** button. Cancel clears the selection.
 - **Boot:** a toast offers **Wrong player?**, which lists the players who were in and moves the Boot to the one picked.
 - **Change players or rules** (New game menu and end-of-game banner) goes back to setup, where players and the game options (tier, protected first roll, round 1 without a card) can be changed.
-- After a round ends, tapping a tile or a table cell fixes that player's amount before **Complete round**. The last round's button reads "Complete round 10 and finish".
+- After a round ends, tapping a tile or a table cell fixes that player's amount (up to 6 digits) before **Complete round**. The last round's button reads "Complete round 10 and finish".
 
 ### Scores
 - Matches the Loot Ledger: rounds 1–10 and a total per player, with tap-to-fix in the scores table like Skyjo.

@@ -59,7 +59,7 @@ A score pad for any game, set up on the start screen. One tile on the picker cov
 - In By round, editing the current round shows **Remove this round's entry**.
 
 ### Dealer marker
-- A small **Deals** badge on one tile. Round 1: the first player in seating order. Each new round it moves to the next player.
+- A round **D** badge next to the dealer's name. Round 1: the first player in seating order. Each new round it moves to the next player.
 - **Change dealer** (from the New game menu) picks a different player if the table started elsewhere.
 
 ### Ending
@@ -72,7 +72,7 @@ A score pad for any game, set up on the start screen. One tile on the picker cov
 ### Tiles and standings
 - Total, placement badge and gap from the leader (gold, silver, bronze, gray), bar colors by placement. For **Lowest wins**, the lowest total leads and gaps show as "+N".
 - Progress bar: toward the score goal if there is one; otherwise relative to the leader.
-- Right side of the tile: "N to go" (score goal), or nothing.
+- Right side of the tile: with a score goal, "N to go" (highest wins) or "N to 100" (lowest wins), and "500+" once the goal is reached; nothing for Rounds or No limit.
 
 ### Shared with every game
 Leaders sheet, scores-by-round table with tap-to-fix, Undo, Rematch (same players and settings), **Change players or rules** (back to the start screen), the picker tile with Resume / Game over, tablet layout, light and dark mode.

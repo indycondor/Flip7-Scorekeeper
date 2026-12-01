@@ -17,7 +17,7 @@
 
 ## Keypad
 - Digits 0–9 (up to 3 digits), Clear, ⌫.
-- **Bust (0)** button, and **Add** (or **Save** when editing).
+- **Bust (0)** button (any 0 counts as a bust), and **Add** (or a red **Replace X** when the player already has a score).
 - Editing the current round shows **Remove this round's entry**.
 - Keyboard: digits, Backspace, Enter, Escape.
 
