@@ -26,6 +26,7 @@ These apply to every live game. Specs below only note where a game differs.
 - **Saved on this phone:** each game in its own localStorage key; the picker shows Start / Ready / Resume · Round N / Game over.
 - **Screen stays awake** during a game where the browser supports it.
 - **Light and dark mode,** phone-first at about 390px wide.
+- **No double-tap zoom:** `touch-action: manipulation` in `shared.css` stops iPhone zooming when a key is tapped twice quickly; pinch zoom still works. Text inputs stay at 16px or larger so focusing them doesn't zoom either.
 - **Tablets (900px wide and up, e.g. landscape iPad):** wider column (980px), roomier tiles, a short banner-style logo on the picker, and BET.'s bail bar matches the column. Phones and portrait tablets are unaffected.
 
 ## Ideas on standby

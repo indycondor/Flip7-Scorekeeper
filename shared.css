@@ -25,7 +25,10 @@
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  /* No double-tap-to-zoom (tapping the same key twice quickly zoomed the page on iPhone). Pinch zoom still works. */
+  touch-action:manipulation}
+button,a,input,label,summary{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;
   -webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
