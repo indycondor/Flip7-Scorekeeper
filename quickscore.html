@@ -52,6 +52,12 @@
 .who{display:grid;gap:8px}
 .danger-note{background:var(--bust-soft);color:var(--ink);border-radius:12px;padding:12px;margin:0;font-size:.9rem}
 .panel{max-height:100dvh;overflow-y:auto}
+.quick{display:grid;gap:8px}
+.quick .key{font-size:1.15rem;min-height:48px;background:var(--accent-soft);color:var(--accent)}
+.d-sum{color:var(--muted);font-size:.85rem;margin-top:2px;max-width:24ch;overflow-wrap:anywhere}
+#padActions .btn{padding:12px 6px;font-size:.92rem;white-space:nowrap}
+#padPlus:disabled{opacity:.45}
+.opt-help{display:block;color:var(--muted);font-size:.8rem;margin-top:4px}
 </style>
 </head>
 <body>
@@ -89,6 +95,7 @@
         <div class="goal-n" id="goalRow"><input id="goalN" type="number" inputmode="numeric" min="1" step="1" aria-label="Goal"><span id="goalHint"></span></div>
       </div>
       <label class="toggle"><span><b>Negative scores</b><small>Adds a ± key to the keypad.</small></span><input id="optNeg" type="checkbox"></label>
+      <label><span class="opt-label">Quick-add buttons <small style="font-weight:400;color:var(--muted)">(optional)</small></span><input id="quickAmts" class="name-input" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 5, 10, 25, 50"><small class="opt-help">Up to 4 amounts, each added with one tap. Any score can also be added up with the + key.</small></label>
       <label class="toggle"><span><b>Dealer marker</b><small>A D badge that moves to the next player each round.</small></span><input id="optDealer" type="checkbox"></label>
     </div>
     <div>
@@ -139,10 +146,11 @@
       <button id="padClose" class="icon-btn" type="button" aria-label="Close">✕</button>
     </div>
     <div class="display">
-      <div id="padNum" class="d-num ph">0</div>
+      <div><div id="padNum" class="d-num ph">0</div><div id="padSum" class="d-sum" hidden></div></div>
       <div id="padPrev" class="d-prev"></div>
     </div>
     <div id="padReplace" class="replace-note" hidden></div>
+    <div class="quick" id="quick" hidden></div>
     <div class="keys" id="keys">
       <button class="key" data-k="1" type="button">1</button><button class="key" data-k="2" type="button">2</button><button class="key" data-k="3" type="button">3</button>
       <button class="key" data-k="4" type="button">4</button><button class="key" data-k="5" type="button">5</button><button class="key" data-k="6" type="button">6</button>
@@ -151,6 +159,7 @@
     </div>
     <div class="p-actions" id="padActions">
       <button id="padSign" class="btn btn-sign" type="button" aria-pressed="false">± Negative</button>
+      <button id="padPlus" class="btn btn-ghost" type="button" aria-label="Add another number">+ Add another</button>
       <button id="padAdd" class="btn btn-primary" type="button">Add</button>
     </div>
     <button id="padRemove" class="link" type="button" hidden>Remove this round's entry</button>
@@ -224,7 +233,7 @@ const PRESETS = [
   {id: "scrabble", label: "Scrabble", name: "Scrabble", style: "turn", wins: "high", goal: "none", goalN: 0, neg: true, dealer: false},
   {id: "custom", label: "Custom", name: "", style: "round", wins: "high", goal: "score", goalN: 100, neg: true, dealer: false}
 ];
-function presetSettings(id){ const p = PRESETS.find(x => x.id === id) || PRESETS[PRESETS.length - 1]; return {preset: p.id, name: p.name, style: p.style, wins: p.wins, goal: p.goal, goalN: p.goalN, neg: p.neg, dealer: p.dealer}; }
+function presetSettings(id){ const p = PRESETS.find(x => x.id === id) || PRESETS[PRESETS.length - 1]; return {preset: p.id, name: p.name, style: p.style, wins: p.wins, goal: p.goal, goalN: p.goalN, neg: p.neg, dealer: p.dealer, quick: []}; }
 
 /* state: players in seating order; rounds[] = {pid: score}; current = this round so far;
    turn = seat index whose turn it is (turn style); dealer = seat index of the dealer; settings from the start screen. */
@@ -361,6 +370,7 @@ function drawOpts(){
   $("goalN").value = draft.goalN || "";
   $("goalHint").textContent = draft.goal === "score" ? (draft.wins === "low" ? "points: the game ends when anyone reaches it" : "points to win") : draft.goal === "rounds" ? "rounds" : "";
   $("optNeg").checked = !!draft.neg; $("optDealer").checked = !!draft.dealer;
+  if (document.activeElement !== $("quickAmts")) $("quickAmts").value = (draft.quick || []).join(", ");
 }
 function edited(){ draft.preset = null; drawOpts(); }
 $("presets").addEventListener("click", e => { const b = e.target.closest("[data-preset]"); if (b){ draft = presetSettings(b.dataset.preset); drawOpts(); } });
@@ -372,6 +382,9 @@ $("goalN").addEventListener("input", e => { draft.goalN = Math.max(0, Math.round
   document.querySelectorAll("#presets [data-preset]").forEach(b => b.setAttribute("aria-pressed", "false")); });
 $("optNeg").addEventListener("change", e => { draft.neg = e.target.checked; edited(); });
 $("optDealer").addEventListener("change", e => { draft.dealer = e.target.checked; edited(); });
+function parseAmounts(t){ return (String(t).match(/\d+/g) || []).map(Number).filter(n => n > 0).slice(0, 4); }
+$("quickAmts").addEventListener("input", e => { draft.quick = parseAmounts(e.target.value); });
+$("quickAmts").addEventListener("blur", () => { $("quickAmts").value = (draft.quick || []).join(", "); });
 $("start").addEventListener("click", () => {
   const names = draftNames.map(n => n.trim()).filter(Boolean);
   const lower = names.map(n => n.toLowerCase());
@@ -545,7 +558,7 @@ let pad = null;
 function openPad(pid, r){
   const p = state.players.find(x => x.id === pid); if (!p || isOver()) return;
   const existing = r === "c" ? state.current[pid] : state.rounds[r][pid];
-  pad = {pid, r, buf: existing != null ? String(Math.abs(existing)) : "", neg: existing != null && existing < 0, replace: existing != null, existing};
+  pad = {pid, r, buf: existing != null ? String(Math.abs(existing)) : "", neg: existing != null && existing < 0, replace: existing != null, existing, parts: []};
   $("padName").textContent = p.name;
   $("padSub").textContent = r === "c" ? `Round ${state.rounds.length + 1}` : `Fixing round ${r + 1}`;
   /* Warn before replacing a score that's already entered */
@@ -560,19 +573,39 @@ function openPad(pid, r){
   $("padAdd").classList.toggle("replace", existing != null);
   $("padRemove").hidden = !(r === "c" && existing != null && !turnStyle());
   $("padSign").hidden = !S().neg;
-  $("padActions").style.gridTemplateColumns = S().neg ? "" : "1fr";
+  $("padActions").style.gridTemplateColumns = S().neg ? "0.95fr 1.15fr 1.1fr" : "1fr 1.2fr";
+  const amts = S().quick || [];
+  $("quick").hidden = !amts.length;
+  $("quick").style.gridTemplateColumns = `repeat(${Math.max(1, amts.length)},1fr)`;
+  $("quick").innerHTML = amts.map(a => `<button class="key" type="button" data-q="${a}">+${a.toLocaleString("en-US")}</button>`).join("");
   $("pad").hidden = false; drawPad();
   $("padAdd").focus({preventScroll: true});
 }
 function closePad(){ $("pad").hidden = true; pad = null; }
-function padValue(){ const n = pad.buf ? +pad.buf : 0; return pad.neg && n ? -n : n; }
+function curValue(){ const n = pad.buf ? +pad.buf : 0; return pad.neg && n ? -n : n; }
+function padValue(){ return pad.parts.reduce((a, b) => a + b, 0) + curValue(); }
+function hasValue(){ return pad.parts.length > 0 || !!pad.buf; }
+/* "+ Add another": bank the number being typed and start the next one */
+function plus(){ if (!pad || !pad.buf) return; pad.parts.push(curValue()); pad.buf = ""; pad.neg = false; pad.replace = false; drawPad(); }
+function quickAdd(a){ if (!pad) return; if (pad.buf && !pad.replace) pad.parts.push(curValue()); pad.buf = ""; pad.neg = false; pad.replace = false; pad.parts.push(a); drawPad(); }
 function drawPad(){
   const num = $("padNum");
-  num.textContent = (pad.neg ? "−" : "") + (pad.buf ? (+pad.buf).toLocaleString("en-US") : "0"); num.classList.toggle("ph", !pad.buf);
+  if (pad.parts.length){
+    num.textContent = fmt(padValue()); num.classList.remove("ph");
+    const term = (v, first) => first ? fmt(v) : (v < 0 ? "− " : "+ ") + fmt(Math.abs(v));
+    const cur = pad.buf ? " " + term(curValue(), false) : " + …";
+    $("padSum").textContent = pad.parts.map((v, i) => term(v, i === 0)).join(" ") + cur;
+    $("padSum").hidden = false;
+  } else {
+    num.textContent = (pad.neg ? "−" : "") + (pad.buf ? (+pad.buf).toLocaleString("en-US") : "0"); num.classList.toggle("ph", !pad.buf);
+    $("padSum").hidden = true;
+  }
+  $("padPlus").disabled = !pad.buf;
   const base = total(pad.pid) - (pad.existing || 0);
   $("padPrev").innerHTML = `Total ${fmt(base)} →<br><b>${fmt(base + padValue())}</b>`;
   $("padSign").setAttribute("aria-pressed", String(pad.neg));
-  $("padAdd").disabled = !pad.buf;
+  $("padAdd").disabled = !hasValue();
+  if (pad.existing == null) $("padAdd").textContent = pad.parts.length ? `Add ${fmt(padValue())}` : "Add";
 }
 function key(k){
   if (!pad) return;
@@ -584,7 +617,9 @@ function key(k){
 function toggleSign(){ if (!pad || !S().neg) return; pad.neg = !pad.neg; pad.replace = false; drawPad(); }
 function commit(val){ if (!pad) return; const {pid, r} = pad; closePad(); setScore(pid, val, r); }
 $("keys").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) key(b.dataset.k); });
-$("padAdd").addEventListener("click", () => { if (pad && pad.buf) commit(padValue()); });
+$("padAdd").addEventListener("click", () => { if (pad && hasValue()) commit(padValue()); });
+$("padPlus").addEventListener("click", plus);
+$("quick").addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) quickAdd(+b.dataset.q); });
 $("padSign").addEventListener("click", toggleSign);
 $("padRemove").addEventListener("click", () => commit(null));
 $("padClose").addEventListener("click", closePad);
@@ -596,7 +631,8 @@ document.addEventListener("keydown", e => {
   if (/^[0-9]$/.test(e.key)){ e.preventDefault(); key(e.key); }
   else if (e.key === "Backspace"){ e.preventDefault(); key("B"); }
   else if (e.key === "-"){ e.preventDefault(); toggleSign(); }
-  else if (e.key === "Enter"){ e.preventDefault(); if (pad.buf) commit(padValue()); }
+  else if (e.key === "+"){ e.preventDefault(); plus(); }
+  else if (e.key === "Enter"){ e.preventDefault(); if (hasValue()) commit(padValue()); }
   else if (e.key === "Escape") closePad();
 });
 

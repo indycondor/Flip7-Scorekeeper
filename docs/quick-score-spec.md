@@ -51,7 +51,10 @@ A score pad for any game, set up on the start screen. One tile on the picker cov
 - Tapping another player's tile says whose turn it is. Past scores are fixed in the scores table.
 
 ### Keypad
-- Digits (up to 5), Clear, ⌫, **± Negative** (if allowed), **Add** / **Save**.
+- Digits (up to 5), Clear, ⌫, **± Negative** (if allowed), **+ Add another**, **Add** / **Replace**.
+- **Adding up a score:** type a number, tap **+ Add another** (or press +), type the next; the big number is the running total and the line under it shows the pieces ("15 + 20 + 10 − 3"). **Add 42** commits the total and, in Turn by turn, passes to the next player. Typing one number and tapping Add works as before.
+- **Quick-add buttons** (optional start-screen setting): up to 4 amounts, e.g. "5, 10, 25, 50", shown as +5 / +10 … above the digits; each tap adds that amount to the running total. Empty by default for every preset.
+- When replacing an existing score, the keypad starts from the old value, so **+ Add another** adds to it.
 - In By round, editing the current round shows **Remove this round's entry**.
 
 ### Dealer marker
