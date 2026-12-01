@@ -18,7 +18,6 @@
 ## Keypad
 - Digits 0–9 (up to 3 digits), Clear, ⌫.
 - **± Negative** toggle for scores below zero (keyboard: "−").
-- **No points (0)** button: records 0 in one tap (also replaces an existing score with 0).
 - **Add** / **Save**; **Remove this round's entry** when editing the current round.
 - Typing the total only. (A card-by-card "Add cards" mode was built and then removed at the owner's request.)
 

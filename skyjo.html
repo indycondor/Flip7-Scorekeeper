@@ -95,7 +95,6 @@
       <button class="key" data-k="7" type="button">7</button><button class="key" data-k="8" type="button">8</button><button class="key" data-k="9" type="button">9</button>
       <button class="key sm" data-k="C" type="button">Clear</button><button class="key" data-k="0" type="button">0</button><button class="key sm" data-k="B" type="button" aria-label="Delete digit">⌫</button>
     </div>
-    <button id="padZero" class="btn btn-zero" type="button">No points (0)</button>
     <div class="p-actions">
       <button id="padSign" class="btn btn-sign" type="button" aria-pressed="false">± Negative</button>
       <button id="padAdd" class="btn btn-primary" type="button">Add</button>
@@ -377,7 +376,6 @@ function commit(val){ if (!pad) return; const {pid, r} = pad; closePad(); setSco
 $("keys").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) key(b.dataset.k); });
 $("padAdd").addEventListener("click", () => { if (pad && pad.buf) commit(padValue()); });
 $("padSign").addEventListener("click", toggleSign);
-$("padZero").addEventListener("click", () => commit(0));
 $("padRemove").addEventListener("click", () => commit(null));
 $("padClose").addEventListener("click", closePad);
 $("pad").addEventListener("click", e => { if (e.target === $("pad")) closePad(); });
