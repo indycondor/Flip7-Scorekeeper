@@ -255,3 +255,7 @@ tfoot td{font-family:var(--display);font-weight:800;font-size:1.05rem;padding:10
 /* Keypad: replacing a score that's already entered */
 .replace-note{background:var(--bust-soft);color:var(--bust);border-radius:12px;padding:8px 12px;font-weight:600;font-size:.9rem}
 #padAdd.replace{background:var(--bust);color:var(--surface)}
+
+/* Keypad: one-tap "No points (0)" */
+.btn-zero{min-height:44px;padding:10px;background:var(--surface-2);color:var(--ink);font-weight:600}
+.btn-sign{white-space:nowrap;padding-inline:10px}
