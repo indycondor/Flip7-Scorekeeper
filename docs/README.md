@@ -27,3 +27,6 @@ These apply to every live game. Specs below only note where a game differs.
 - **Screen stays awake** during a game where the browser supports it.
 - **Light and dark mode,** phone-first at about 390px wide.
 - **Tablets (900px wide and up, e.g. landscape iPad):** wider column (980px), roomier tiles, a short banner-style logo on the picker, and BET.'s bail bar matches the column. Phones and portrait tablets are unaffected.
+
+## Ideas on standby
+- **Prompt instead of overwriting a finished round (idea 5, Dec 1, 2026):** if everyone has a score and a player's tile is tapped, ask "Round N is complete. Start round N+1 with NAME's score?" with **Complete round N and enter NAME's score** (primary) or **Fix NAME's round N score**. On hold; the finished-round look and replace warning were built first.

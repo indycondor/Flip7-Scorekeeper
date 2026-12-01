@@ -242,3 +242,13 @@ tfoot td{font-family:var(--display);font-weight:800;font-size:1.05rem;padding:10
   .hero img{width:auto;max-height:210px;padding:14px 4px 14px 22px}
   .hero h1{text-align:left;font-size:2.2rem;padding:0 22px 0 0}
 }
+
+/* Finished round (everyone scored, Complete round not yet tapped) */
+.round-done{display:flex;align-items:center;gap:10px;background:var(--accent-soft);color:var(--ink);border-radius:14px;padding:10px 14px;margin-bottom:10px;font-size:.9rem}
+.round-done b{color:var(--accent)}
+.round-done .ck{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ok);color:var(--surface);display:grid;place-items:center;font-weight:800}
+.tile.fin{opacity:.55;border-color:transparent}
+.fin-ok{color:var(--ok);font-weight:700}
+/* Keypad: replacing a score that's already entered */
+.replace-note{background:var(--bust-soft);color:var(--bust);border-radius:12px;padding:8px 12px;font-weight:600;font-size:.9rem}
+#padAdd.replace{background:var(--bust);color:var(--surface)}

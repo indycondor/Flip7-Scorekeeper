@@ -41,6 +41,9 @@ A score pad for any game, set up on the start screen. One tile on the picker cov
 ### By round (like Flip 7 and Skyjo)
 - Tap a player's tile to enter their round score. Players still waiting stay at the top; scored players drop below.
 - When everyone has a score, **Complete round N** appears at the top. Scores can be fixed until it's tapped.
+- **Finished round:** once everyone has a score, a reminder appears above the tiles ("Round N is complete. Tap Complete round N before entering round N+1 scores.") and the tiles dim with "✓ Done +N" labels until Complete round is tapped.
+- **Replacing a score:** opening a player who already has a score shows "Round N · already has X", a red "⚠ Replacing NAME's round N score of X" banner, and a red **Replace X** button instead of Save.
+- The replace warning also applies in Turn by turn when fixing a score from the table.
 
 ### Turn by turn (like Farkle)
 - The player whose turn it is gets a highlighted tile and a pinned **Enter [name]'s score** button. After each entry, play moves to the next player in seat order. A round is one pass around the table.

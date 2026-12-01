@@ -66,6 +66,7 @@
     <button id="complete" class="btn btn-primary btn-wide complete" type="button" hidden></button>
     </div>
     <div id="banner" class="banner" hidden></div>
+    <div id="doneNote" class="round-done" role="status" hidden></div>
     <div id="tiles" class="tiles"></div>
     <details id="history" class="history">
       <summary>Scores by round</summary>
@@ -87,6 +88,7 @@
       <div id="padNum" class="d-num ph">0</div>
       <div id="padPrev" class="d-prev"></div>
     </div>
+    <div id="padReplace" class="replace-note" hidden></div>
     <div class="keys" id="keys">
       <button class="key" data-k="1" type="button">1</button><button class="key" data-k="2" type="button">2</button><button class="key" data-k="3" type="button">3</button>
       <button class="key" data-k="4" type="button">4</button><button class="key" data-k="5" type="button">5</button><button class="key" data-k="6" type="button">6</button>
@@ -261,9 +263,24 @@ function render(){
       <span class="t-foot">${status}<span>${togo}</span></span>
     </button>`;
   }).join("");
+  markFinished();
   renderTable();
 }
 
+/* Once everyone has a score, make the round look finished: a reminder, and dimmed tiles marked Done. */
+function markFinished(){
+  const turn = typeof turnStyle === "function" && turnStyle();
+  const fin = !isOver() && !turn && state.players.length > 0 && state.players.every(p => state.current[p.id] != null);
+  const note = $("doneNote"); note.hidden = !fin;
+  if (!fin) return;
+  const n = state.rounds.length + 1;
+  note.innerHTML = `<span class="ck" aria-hidden="true">✓</span><span><b>Round ${n} is complete.</b> Tap <b>Complete round ${n}</b> before entering round ${n + 1} scores.</span>`;
+  document.querySelectorAll("#tiles .tile").forEach(t => {
+    t.classList.add("fin");
+    const chip = t.querySelector(".t-foot .chip");
+    if (chip){ const txt = chip.textContent.trim(); const done = document.createElement("span"); done.className = "fin-ok"; done.textContent = "✓ Done " + (/^[+−\-\d]/.test(txt) ? txt : "· " + txt); chip.replaceWith(done); }
+  });
+}
 function renderTable(){
   const ps = state.players;
   const cell = (r, p, v) => `<td><button type="button" data-r="${r}" data-p="${p.id}" aria-label="Edit ${esc(p.name)}, ${r === "c" ? "current round" : "round " + (r + 1)}">${v == null ? "–" : fmt(v)}</button></td>`;
@@ -318,7 +335,16 @@ function openPad(pid, r){
   pad = {pid, r, buf: existing != null ? String(Math.abs(existing)) : "", neg: existing != null && existing < 0, replace: existing != null, existing};
   $("padName").textContent = p.name;
   $("padSub").textContent = r === "c" ? `Round ${state.rounds.length + 1}` : `Fixing round ${r + 1}`;
-  $("padAdd").textContent = existing != null ? "Save" : "Add";
+  /* Warn before replacing a score that's already entered */
+  const show = typeof fmt === "function" ? fmt : String;
+  const roundNo = r === "c" ? state.rounds.length + 1 : r + 1;
+  $("padReplace").hidden = existing == null;
+  if (existing != null){
+    $("padSub").textContent = `Round ${roundNo} · already has ${show(existing)}`;
+    $("padReplace").textContent = `⚠ Replacing ${p.name}'s round ${roundNo} score of ${show(existing)}`;
+  }
+  $("padAdd").textContent = existing != null ? `Replace ${show(existing)}` : "Add";
+  $("padAdd").classList.toggle("replace", existing != null);
   $("padRemove").hidden = !(r === "c" && existing != null);
   $("pad").hidden = false;
   drawPad();

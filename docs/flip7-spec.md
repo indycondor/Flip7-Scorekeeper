@@ -12,6 +12,8 @@
 - Tap a player's tile to open the keypad and enter their round score.
 - **Players still waiting stay at the top;** players with a score this round drop below (seat order within each group). Order resets each round. On the final screen, tiles sort by score.
 - When everyone has a score, a **Complete round N** button appears at the top. Scores can still be fixed until it's tapped. Undo reopens a completed round.
+- **Finished round:** once everyone has a score, a reminder appears above the tiles ("Round N is complete. Tap Complete round N before entering round N+1 scores.") and the tiles dim with "✓ Done +N" labels until Complete round is tapped.
+- **Replacing a score:** opening a player who already has a score shows "Round N · already has X", a red "⚠ Replacing NAME's round N score of X" banner, and a red **Replace X** button instead of Save.
 
 ## Keypad
 - Digits 0–9 (up to 3 digits), Clear, ⌫.
